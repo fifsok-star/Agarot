@@ -1,0 +1,8 @@
+import {open,srv} from './test.mjs';const {b,p}=await open({viewport:{width:900,height:640}});
+const it=(s,mdl,l,st)=>({id:Math.random()*1e6|0,n:'X',s,r:1,lvl:l,st,up:2,mdl,spd:1});
+await p.evaluate(h=>localStorage.setItem('agarot-v2',JSON.stringify([h])),{v:2,name:'Stary',cls:'mag',race:'elf',sex:'m',beard:false,helm:true,cloak:0,diff:'normalny',lvl:12,xp:900,pts:1,gold:500,pots:3,tree:{fireball:2},bar:['fireball'],bag:[it('helm',null,9,{armor:20})],eq:{bron:it('bron','staff',10,{dmg:40})},q:{g1:1,pu_e1:2},done:['g1'],said:{},z:{puszcza:{life:true,tier:1,gate:true}},open:['puszcza','pustynia'],zone:'pustynia',uid:90,dl:1});
+await p.reload();await p.waitForFunction(()=>window.G&&G.state()==='menu',null,{timeout:60000,polling:300});await p.click('[data-h="0"]');await p.waitForFunction(()=>G.state()==='play',null,{timeout:60000,polling:200});
+const f=()=>p.evaluate(()=>JSON.stringify([G.P.v,G.P.lvl,G.P.pts,G.P.xp,G.P.bag[0].lvl,G.P.eq.bron.lvl,G.W.lvl,G.S.dmg|0,G.S.hp,G.P.q]));console.log(await f());
+await p.evaluate(()=>G.step(5));await p.reload();await p.waitForFunction(()=>window.G&&G.state()==='menu',null,{timeout:60000,polling:300});await p.click('[data-h="0"]');await p.waitForFunction(()=>G.state()==='play',null,{timeout:60000,polling:200});console.log('drugi raz',await f());
+console.log(await p.evaluate(()=>{G.P.lvl=49;G.P.xp=0;G.stats();const m=G.mobs.find(m=>m.d.elite&&!m.boss&&!m.stat);G.pl.x=m.x;G.pl.z=m.z+2;G.pl.inv=99;m.d.xp=1e8;m.lvl=60;G.hitMob(m,1e9,{},0,0);G.step(5);return ['limit',G.P.lvl,G.P.xp,document.getElementById('xpi').style.width]}));
+console.log(await p.evaluate(async()=>{const c=await G.pack(G.P);const u=await G.unpack(c);return ['kod',u.v,u.lvl,u.pts===G.P.pts]}));await b.close();srv.close();

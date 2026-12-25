@@ -14,7 +14,7 @@ Przeglądarkowy hack and slash (PWA) w Three.js: pięć klas, cztery rasy, czter
 
 ## Gdzie zmienić balans
 
-- Doświadczenie na poziom: `need` w `game.js`
+- Doświadczenie na poziom: `need`, najwyższy poziom: `LMAX`, przelicznik skali: `E` w `game.js`
 - Siła potworów: `spawn` w `game.js`, bossów: początek `boss.js`
 - Poziomy krain i zawartość krypt: `zones.js` (`lvl`, `dungeon`), fale: `hordeTick` w `game.js`
 

@@ -105,7 +105,7 @@ export function buildWorld(scene, zone, sd = 7) {
   const col = (l, n, dirt, v, c, c2) => c.set(l[0]).lerp(c2.set(l[1]), T.MathUtils.clamp(0.45 + n * 0.48, 0, 1)).lerp(c2.set(l[2]), dirt).multiplyScalar(v);
   // Teren
   const g = new T.PlaneGeometry(220, 260, 176, 208); g.rotateX(-Math.PI / 2); g.translate(0, 0, -14);
-  const p = g.attributes.position, A = new Float32Array(p.count * 3), B = new Float32Array(p.count * 3), c = new T.Color(), c2 = new T.Color(), hill = zone.tight ? 0.9 : 0.55, top = zone.lvl >= 11 ? 14 : 9;
+  const p = g.attributes.position, A = new Float32Array(p.count * 3), B = new Float32Array(p.count * 3), c = new T.Color(), c2 = new T.Color(), hill = zone.tight ? 0.9 : 0.55, top = zone.lvl >= 21 ? 14 : 9;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), n = n2(x, z), pd = pathD(x, z), ad = areaD(x, z), out = zone.tight ? Math.max(0, Math.min(pd - 6.5, ad - 1.5)) : Math.max(0, Math.abs(x) - 74, z - 84, -112 - z);
     p.setY(i, out > 0 ? Math.min(top, out * hill) * (0.8 + n * 0.3) : ad > 1 && pd > 3 ? Math.max(0, n * 0.18) : 0);
