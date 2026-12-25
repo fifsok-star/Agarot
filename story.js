@@ -1,0 +1,77 @@
+// Druga warstwa zadań: tropy, zbieranie, eskorty, gniazda, zagadki w terenie, dowódcy, głębsze krypty. Zagadki słowne do krypt.
+// e1 tropy, e2 zbieranie, e3 eskorta, e4 gniazda, e5 rozmowa, e6 zagadka w terenie, e7 dowódca, e8 głębsza krypta
+export const MORE = {
+  puszcza: {
+    e1: ['Ślady na mchu', 'Idź za śladami bestii, która prowadzi watahę.', ['Wataha nie była sama. Ktoś ją prowadził.', 'Na zachodzie zostały odciski łap większych niż moja głowa. Idź za nimi.']],
+    e2: ['Lek na zarazę', 'Zbierz gruczoły jadowe z pająków i czerepy kościejów.', ['Uwolnieni ludzie gorączkują. To jad.', 'Z gruczołów pająków i proszku z kości uwarzę odtrutkę. Przynieś mi składniki.']],
+    e3: ['Ostatni leśniczy', 'Odprowadź leśniczego Olmara do obozu.', ['Olmar żyje! Chowa się na wschodnim uroczysku, ale sam nie przejdzie.', 'Trzymaj się blisko niego. Gdy zobaczy potwory, stanie i poczeka, aż je pokonasz.']],
+    e4: ['Kokony', 'Zniszcz gniazda spaczenia, z których lęgną się potwory.', ['Olmar widział, skąd się biorą. Pulsujące kokony, a z nich wychodzi nowe.', 'Spal gniazda, bo inaczej to się nigdy nie skończy.']],
+    e5: ['Pieśń drzew', 'Porozmawiaj z Mirael w obozie.', ['Posłuchaj. Drzewa pamiętają imię Vharos sprzed zarazy. Była ich opiekunką.', 'Okumen jej nie pokonał. Oszukał ją. Powiedział, że ocali las, jeśli wypije ciemność.', 'W kręgu runicznym leży reszta tej historii.']],
+    e6: ['Krąg runiczny', 'Obudź stary krąg: powtórz melodię run.', ['Krąg śpiewa, gdy dotkniesz środka. Zapamiętaj kolejność i powtórz ją.']],
+    e7: ['Czarny Kieł', 'Pokonaj Czarnego Kła i jego straż.', ['Krąg pokazał twarz. Czarny Kieł, prawa ręka Vharos.', 'Czeka na Ciebie i nie jest sam.']],
+    e8: ['Pod korzeniami', 'Zejdź do głębszej krypty: Serce Korzeni.', ['Pod Kryptą Korzeni jest druga, starsza. Tam Okumen schował pieczęć bramy.', 'Portal w obozie poprowadzi Cię głębiej. Zabierz mikstury.']],
+    part: ['Składnik odtrutki', ['pajak', 'kosciej', 'wojownik'], '#9dff6a'], cap1: ['Przywódca watahy', 'alfa'], cap2: ['Czarny Kieł', 'alfa'], npc: ['Leśniczy Olmar', 'rogue', '#9fd08a'], pz: 'runy', deep: ['Serce Korzeni', 'Korzenny Król Aldrun'], relic: 'Totem leśnych duchów', ore: 'Żywiczny bursztyn',
+    clue: ['Świeży odcisk łapy, głęboki na dłoń.', 'Połamane gałęzie i strzęp futra.', 'Krew, ale nie wilcza.', 'Ślady zawracają. Bestia wie, że ją tropisz.'] },
+  pustynia: {
+    e1: ['Koleiny w piasku', 'Idź śladem zaginionej karawany.', ['Karawana Nadiry miała tu być trzy dni temu.', 'Znajdź koleiny, zanim zasypie je wiatr.']],
+    e2: ['Woda z kamienia', 'Zbierz worki z wodą od mumii i skorpionów.', ['Mumie noszą bukłaki, których nie umieją już otworzyć.', 'Skorpiony kradną resztę. Odbierz im wodę dla obozu.']],
+    e3: ['Mędrzec Hazim', 'Odprowadź mędrca Hazima do obozu.', ['Hazim zna mapy gwiazd i drogę do świątyni.', 'Siedzi w ruinach na zachodzie i twierdzi, że nie potrzebuje pomocy. Potrzebuje.']],
+    e4: ['Jaja Sethry', 'Zniszcz gniazda węży na wydmach.', ['Hazim policzył ciepłe miejsca pod piaskiem. To gniazda.', 'Rozbij je, zanim się wyklują.']],
+    e5: ['Sen o deszczu', 'Porozmawiaj z Mirael w obozie.', ['Hazim mówi, że Sethra była wężem deszczu. To ona przynosiła burze.', 'Okumen obiecał jej wieczne słońce, a potem zamknął w nim jej serce.', 'Dawni kapłani mierzyli światło lustrami. Lustra dalej tam stoją.']],
+    e6: ['Lustra słońca', 'Ustaw lustra tak, żeby promień trafił w kryształ.', ['Obracaj lustra, aż promień dojdzie do kryształu. Nie każde lustro jest potrzebne.']],
+    e7: ['Pierwszy z Kobr', 'Pokonaj Pierwszego z Kobr i jego straż.', ['Światło odsłoniło kryjówkę. Pierwszy z Kobr pilnuje drogi do królowej.']],
+    e8: ['Druga komora', 'Zejdź do głębszej krypty: Komora Tysiąca Oczu.', ['Każdy grobowiec ma fałszywą komorę i prawdziwą. Byłeś w fałszywej.', 'Prawdziwa jest niżej.']],
+    part: ['Bukłak wody', ['mumia', 'skorpion', 'straznik'], '#6ad0ff'], cap1: ['Szakal Rabusiów', 'cesarz'], cap2: ['Pierwszy z Kobr', 'krolowakobr'], npc: ['Mędrzec Hazim', 'mage', '#ffd890'], pz: 'lustra', deep: ['Komora Tysiąca Oczu', 'Ankhara Bezimienna'], relic: 'Złota tabliczka', ore: 'Słoneczny kwarc',
+    clue: ['Koleina wozu, prawie zasypana.', 'Rozdarty namiot i zgaszone ognisko.', 'Ślady wielu stóp. Szli związani.', 'Porzucona sakwa. Ktoś celowo ją tu zostawił.'] },
+  gory: {
+    e1: ['Krew na śniegu', 'Tropem rannego posłańca odszukaj zasadzkę.', ['Posłaniec z przełęczy nie dotarł. Zostawił ślad.', 'Idź za nim. Oby na końcu był żywy.']],
+    e2: ['Stal klanów', 'Odbierz orkom skradzione klanowe sztaby.', ['Orki przetapiają broń klanów na gwoździe. Hagen płacze, choć mówi, że to dym.', 'Odbierz im stal.']],
+    e3: ['Stara Brunhild', 'Odprowadź kowalkę Brunhild do obozu.', ['Brunhild uczyła Borina fachu. On się jej boi do dziś.', 'Jest przy starej kopalni. Przyprowadź ją w jednym kawałku.']],
+    e4: ['Legowiska', 'Zniszcz gniazda spaczenia na zboczach.', ['Zwierzęta nie oszalały same. Coś je zatruwa.', 'Znajdź gniazda i rozbij je.']],
+    e5: ['Imię góry', 'Porozmawiaj z Mirael w obozie.', ['Brunhild pamięta Gromgara małego. Karmili go całą wioską.', 'Okumen dał mu głód, którego nie da się zaspokoić. To jest ta jego cała potęga.', 'Krasnoludy zostawiły zamek z kamiennych płyt. Za nim jest ich kronika.']],
+    e6: ['Kamienny zamek', 'Zapal wszystkie płyty krasnoludzkiego zamka.', ['Każda płyta przełącza siebie i sąsiadów. Muszą świecić wszystkie naraz.', 'Jeśli się pogubisz, użyj dźwigni, a zamek wróci do początku.']],
+    e7: ['Łamignat', 'Pokonaj Łamignata i jego oddział.', ['W kronice jest imię zdrajcy, który wpuścił orków. Łamignat.', 'Obozuje niedaleko. Hagen prosił, żeby przekazać pozdrowienia.']],
+    e8: ['Najniższy szyb', 'Zejdź do głębszej krypty: Szyb Bez Dna.', ['Pod kopalnią jest szyb, którego krasnoludy nie zaznaczyły na mapie.', 'Domyślam się dlaczego.']],
+    part: ['Klanowa sztaba', ['ork', 'szaman', 'raptor'], '#ffb45c'], cap1: ['Herszt zasadzki', 'wodz'], cap2: ['Łamignat', 'wodz'], npc: ['Brunhild', 'barbarian', '#e8b08a'], pz: 'plyty', deep: ['Szyb Bez Dna', 'Kopacz Dur-Mokh'], relic: 'Klanowa runa', ore: 'Niebieska ruda',
+    clue: ['Kropla krwi na kamieniu, jeszcze lepka.', 'Złamana strzała orków.', 'Rozdarta torba na listy. Pusta.', 'Ślady kończą się przy skale. Ktoś tu czekał.'] },
+  lod: {
+    e1: ['Światło w zamieci', 'Idź za śladami latarnika.', ['Widziałam światło w zamieci. Ysa mówi, że to latarnik.', 'Tyle że latarnik umarł rok temu. Sprawdź to.']],
+    e2: ['Żar pod lodem', 'Zbierz okruchy żaru z umarłych huskarlów.', ['W piersiach umarłych tli się jeszcze żar. Zamknięty w lodzie, ale żywy.', 'Zbierz okruchy. Bez nich nie przetrwamy nocy.']],
+    e3: ['Skaldka Eira', 'Odprowadź skaldkę Eirę do obozu.', ['Eira śpiewała na dworze Ysgrima. Zna króla lepiej niż on sam.', 'Ukrywa się na zachodzie. Idź powoli, bo ma odmrożone stopy.']],
+    e4: ['Lodowe kokony', 'Rozbij gniazda, z których wychodzą umarli.', ['Eira mówi, że umarli nie wstają sami. Budzą ich kokony.', 'Rozbij je i pozwól im spać.']],
+    e5: ['Pieśń o królu', 'Porozmawiaj z Mirael w obozie.', ['Eira zaśpiewała mi całą pieśń. Ysgrim oddał serce, żeby jego lud nie głodował zimą.', 'Okumen dotrzymał słowa. Zamarznięci nie głodują.', 'Straż króla patrzy na coś, co ukrył. Posągi wskażą drogę.']],
+    e6: ['Straż królewska', 'Ustaw posągi tak, jak mówi stara inskrypcja.', ['Przeczytaj inskrypcję na środku i obróć posągi. Każdy ma patrzeć tam, gdzie patrzył za życia.']],
+    e7: ['Pani Zamieci', 'Pokonaj Panią Zamieci i jej straż.', ['Posągi patrzyły na nią. Pani Zamieci, która zamknęła serce króla.']],
+    e8: ['Zatopiony dwór', 'Zejdź do głębszej krypty: Zatopiony Dwór.', ['Pod katakumbą leży dawny dwór Ysgrima. Cały, zamarznięty w pół uczty.', 'Tam jest klucz do jego serca.']],
+    part: ['Okruch żaru', ['topielec', 'zmarzlak', 'lwilk'], '#ff9a4a'], cap1: ['Widmo latarnika', 'jarl'], cap2: ['Pani Zamieci', 'babcia'], npc: ['Skaldka Eira', 'rogue', '#c8e8ff'], pz: 'posagi', deep: ['Zatopiony Dwór', 'Podczaszy Hroald'], relic: 'Róg biesiadny', ore: 'Lodowy szafir',
+    clue: ['Ślad buta, a obok wypalony knot.', 'Zamarznięta łza. Naprawdę.', 'Dwa rzędy śladów. Drugi pojawił się znikąd.', 'Latarnia stoi na śniegu i dalej świeci.'] },
+  cytadela: {
+    e1: ['Krok w popiele', 'Idź śladem zwiadowców, którzy nie wrócili.', ['Wysłałam trzech zwiadowców. Nie wrócił żaden.', 'Idź ich śladem i przynieś mi odpowiedź.']],
+    e2: ['Znaki Legionu', 'Zbierz pieczęcie z ciał demonów i rycerzy.', ['Legion otwiera bramy pieczęciami. Każdy żołnierz nosi swoją.', 'Zbierz ich tyle, żeby uwierzyli, że jesteśmy oddziałem.']],
+    e3: ['Zdrajca', 'Odprowadź odstępcę Kaela do obozu.', ['Jeden z rycerzy Otchłani chce przejść na naszą stronę.', 'Może to pułapka. Może nie. Przyprowadź go i miej go na oku.']],
+    e4: ['Kuźnie dusz', 'Zniszcz gniazda, z których rodzą się demony.', ['Kael mówi prawdę. Pokazał, gdzie rodzą się demony.', 'Zniszcz to. Wszystko.']],
+    e5: ['Imię wroga', 'Porozmawiaj z Mirael w obozie.', ['Kael służył mu, gdy Okumen był jeszcze człowiekiem. Strażnikiem Agarotu, jak ja.', 'Pilnował, żeby krainy nie umarły. Robił to tak długo, aż uznał, że tylko on ma prawo decydować, co żyje.', 'Zostawił za sobą pytania. Kto odpowie, ten przejdzie.']],
+    e6: ['Pytania Strażnika', 'Odpowiedz na trzy zagadki dawnego Strażnika.', ['Stań przy środkowym kamieniu i przeczytaj pytanie. Potem dotknij właściwej odpowiedzi.']],
+    e7: ['Lewa ręka', 'Pokonaj Varagha, lewą rękę Okumena.', ['Kamienie wypowiedziały imię Varagha. To on zbudował klatki.', 'Tym razem on będzie tym, kto się boi.']],
+    e8: ['Fundament', 'Zejdź do głębszej krypty: Fundament Cytadeli.', ['Cytadela stoi na czymś. Kael nie chce powiedzieć na czym.', 'Zejdź i zobacz. A potem wróć, proszę.']],
+    part: ['Pieczęć Legionu', ['rycerz', 'demon', 'ogar', 'kultysta'], '#ff6a8a'], cap1: ['Łowca zwiadowców', 'czempion'], cap2: ['Varagh, lewa ręka', 'general'], npc: ['Odstępca Kael', 'knight', '#b8a0d8'], pz: 'zagadka', deep: ['Fundament Cytadeli', 'Pierwszy Więzień'], relic: 'Pamiątka poległego', ore: 'Czarny diament',
+    clue: ['Znak zwiadowców wyryty w popiele.', 'Złamany łuk. Cięciwa jest przecięta.', 'Drugi znak. Ręka mu drżała.', 'Trzy pochodnie wbite w ziemię. Ktoś chce, żebyś tu przyszedł.'] },
+};
+export const SIDE = {
+  s1: ['Zgubione relikty', 'Odszukaj relikty ukryte w krainie.'], s2: ['Pięć ognisk', 'Zapal pięć zniczy, zanim pierwszy zgaśnie.'], s3: ['Lista śmierci', 'Zabij pięć elitarnych potworów.'],
+  b1: ['Dobry kruszec', 'Zbierz kruszec z potworów i skrzyń dla Borina.'], b2: ['Ręka mistrza', 'Ulepsz u Borina dowolny przedmiot trzy razy.'],
+  ts: ['Dobra robota. Mam coś jeszcze, ale to nie dla każdego.', 'Relikty dawnych ludzi leżą porozrzucane po okolicy. Do tego pięć zniczy, które trzeba zapalić, zanim zgaśnie pierwszy.', 'I lista. Pięć elit. Wykreślaj po kolei.'],
+  tb: ['Wróciłeś! Teraz porozmawiamy o prawdziwej robocie.', 'Przynieś mi porządny kruszec. Potwory go połykają, nie pytaj dlaczego. A potem ulepsz u mnie trzy razy, co chcesz.'],
+};
+// [pytanie, dobra odpowiedź, trzy złe]
+export const RIDDLES = [
+  ['Im więcej ze mnie zabierasz, tym jestem większa.', 'Dziura', ['Góra', 'Rzeka', 'Noc']], ['Idę za Tobą w słońcu, a w ciemności znikam.', 'Cień', ['Wiatr', 'Wilk', 'Echo']],
+  ['Mówię każdym językiem, a nie mam ust.', 'Echo', ['Księga', 'Kruk', 'Dzwon']], ['Karmisz mnie, a żyję. Poisz mnie, a umieram.', 'Ogień', ['Koń', 'Kwiat', 'Lód']],
+  ['Mam miasta bez domów, lasy bez drzew i rzeki bez wody.', 'Mapa', ['Sen', 'Lustro', 'Pustynia']], ['Kto mnie robi, ten mnie nie chce. Kto mnie ma, ten o tym nie wie.', 'Trumna', ['Dług', 'Korona', 'Klątwa']],
+  ['Łamie się mnie, wypowiadając moje imię.', 'Cisza', ['Obietnica', 'Pieczęć', 'Kość']], ['Zawsze nadchodzę, ale nigdy nie jestem dzisiaj.', 'Jutro', ['Zima', 'Śmierć', 'Świt']],
+  ['Mam zęby, ale nie gryzę.', 'Grzebień', ['Smok', 'Piła', 'Brama']], ['Należy do Ciebie, a częściej używają go inni.', 'Imię', ['Miecz', 'Złoto', 'Dom']],
+  ['Bez skrzydeł lecę, bez oczu płaczę.', 'Chmura', ['Duch', 'Strzała', 'Sowa']], ['Im jest mnie więcej, tym mniej widzisz.', 'Ciemność', ['Światło', 'Śnieg', 'Wróg']],
+  ['Rosnę w dół i boję się wiosny.', 'Sopel', ['Korzeń', 'Broda', 'Grób']], ['Można mnie dać i dotrzymać naraz.', 'Słowo', ['Miecz', 'Chleb', 'Rękę']],
+  ['Mam dno na górze, kiedy jestem pusty, a na dole, kiedy jestem pełny.', 'Hełm', ['Dzban', 'Staw', 'Dzwon']], ['Kłamię tylko tym, że zamieniam strony.', 'Lustro', ['Zdrajca', 'Most', 'Rzeka']],
+  ['Przechodzę przez szybę i jej nie rozbijam.', 'Światło', ['Kamień', 'Mróz', 'Głos']], ['Mam jedno oko, a nic nie widzę.', 'Igła', ['Cyklop', 'Księżyc', 'Klucz']],
+];

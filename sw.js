@@ -1,5 +1,5 @@
 // Gra działa bez internetu po pierwszym uruchomieniu. Najpierw sieć, potem kopia z pamięci.
-const C = 'agarot-4';
+const C = 'agarot-5';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('agarot-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
