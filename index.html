@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Agarot: Puszcza</title>
+<meta name="claude:search" content="Przeglądarkowa gra 3D hack and slash z kamerą izometryczną lub z trzeciej osoby, w stylu Diablo. Gracz tworzy paladyna, walczy z wilkami, pająkami i kościotrupami w spaczonej puszczy, zbiera broń, ulepsza ekwipunek i pokonuje smoczycę Vharos, a las wraca do życia. Browser action RPG with loot, skill tree and boss fight, in Polish.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1a1522"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Agarot">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root{--ink:#f3e9d6;--dim:#b9a9c0;--bg:#231a2cf2;--bg2:#35283f;--line:#59466a;--life:#9bd85c;--rot:#d05cff;--hp:#e2464f;--mp:#4d8df0;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a1522;color:var(--ink);font:17px/1.4 'Alegreya Sans',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:'Grenze Gotisch',Georgia,serif;font-weight:700;line-height:1.02;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--bg2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:hover{background:#463553}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--life);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--life);border-color:var(--life);color:#1c2a10;font-weight:800}.go:hover{background:#b3ec76}
+.on{border-color:var(--life);box-shadow:inset 0 0 0 1px var(--life)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
+.hide{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#me{position:absolute;left:12px;top:12px;width:min(270px,46vw)}
+#me .nm{font-weight:700;display:flex;justify-content:space-between;text-shadow:0 1px 3px #000}
+.bar{height:17px;border-radius:5px;background:#120d18cc;overflow:hidden;position:relative;margin-top:4px}
+.bar i{display:block;height:100%;transition:width .15s}.bar span{position:absolute;inset:0;text-align:center;font-size:13px;line-height:17px;font-weight:700;text-shadow:0 1px 2px #000}
+#xp{height:6px}
+#mm{position:absolute;right:12px;top:12px;width:132px;height:132px;border-radius:50%;border:2px solid var(--line);inset-inline-start:auto;bottom:auto}
+#menu{position:absolute;right:152px;top:12px;display:flex;gap:6px}#menu button{width:44px;padding:0;background:var(--bg)}#menu svg,.sk svg{width:24px;height:24px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#menu button{position:relative}.dot::after{content:'';position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--life)}
+#track{position:absolute;right:12px;top:152px;width:min(250px,44vw);text-align:right;text-shadow:0 1px 3px #000,0 0 6px #000;font-size:15px;line-height:1.25}#track b{display:block;color:var(--life);font-size:16px}#track p{margin:0 0 7px}
+#boss{position:absolute;left:50%;top:70px;transform:translateX(-50%);width:min(520px,82vw);text-align:center;text-shadow:0 2px 6px #000}#boss h2{font-size:28px}#boss .bar{height:20px}
+#skills{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:end}
+.sk{position:relative;width:58px;height:58px;padding:0;border-radius:12px;background:var(--bg);overflow:hidden}
+.sk small{position:absolute;right:5px;bottom:1px;font-size:13px;font-weight:700}.sk .cd{position:absolute;inset:auto 0 0 0;background:#000a;pointer-events:none}.sk em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px;text-shadow:0 1px 4px #000}
+.sk.lock{opacity:.4}.sk.nom{border-color:var(--mp);color:#8aa}
+#act{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);font-weight:700;background:var(--life);color:#1c2a10;border:0}
+#msg{position:absolute;left:50%;top:24%;transform:translateX(-50%);text-align:center;width:92%;text-shadow:0 2px 10px #000;opacity:0;transition:opacity .4s}#msg h2{font-size:clamp(32px,7vw,58px)}#msg p{margin:4px 0;font-size:19px}
+#log{position:absolute;left:12px;bottom:14px;width:min(300px,50vw);font-size:15px;text-shadow:0 1px 3px #000}#log div{animation:lg 6s forwards}@keyframes lg{80%{opacity:1}to{opacity:0}}
+#vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px #e2242f;opacity:0;transition:opacity .3s}
+.touch #log{bottom:auto;top:118px}.touch #skills{left:auto;right:12px;bottom:14px;transform:none;width:236px;height:236px;display:block}.touch .sk{position:absolute;border-radius:50%}.touch .sk small{display:none}
+.touch #atk{width:92px;height:92px;right:0;bottom:0}.touch #s0{right:104px;bottom:0}.touch #s1{right:96px;bottom:66px}.touch #s2{right:50px;bottom:112px}.touch #s3{right:-6px;bottom:124px}.touch #dodge{right:170px;bottom:0}.touch #pot{right:164px;bottom:68px}
+#atk{display:none}.touch #atk{display:block;background:#7c2f3bdd}.touch #act{bottom:268px;left:auto;right:12px;transform:none}
+#joy{position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid #fff5;background:#0003;display:none}#joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff9}
+@media(max-height:480px){.touch #log{top:170px}#boss{top:6px;left:55%;width:38vw}#msg{top:14%}#start{background:linear-gradient(90deg,#1a1522f0 40%,#1a152200)}}
+.touch #mm{width:96px;height:96px}.touch #menu{right:12px;top:114px;gap:4px}.touch #track{right:auto;left:12px;top:98px;text-align:left;width:min(230px,33vw)}.touch #log{top:200px}
+.win{position:fixed;inset:0;display:grid;place-items:center;padding:10px;background:#0f0a1580}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:14px;width:min(880px,100%);max-height:100%;overflow:auto;padding:16px 18px;touch-action:pan-y}
+.box header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;position:sticky;top:-16px;background:#231a2c;padding:6px 0;z-index:1}.box h2{font-size:32px}.box h3{font-size:23px;margin:10px 0 6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
+.it{text-align:left;border-left-width:4px;padding:6px 10px;line-height:1.2;font-size:15px}.it b{display:block;font-size:16px}
+#det{background:var(--bg2);border-radius:10px;padding:12px;min-height:90px;margin:10px 0}#det p{margin:3px 0}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.up{color:var(--life)}.dn{color:#ff8a8a}.dim{color:var(--dim)}
+.br{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:640px){.br{gap:6px}.br button{padding:6px}}
+.br button{width:100%;text-align:left;margin-bottom:7px;font-size:15px;line-height:1.2}.br b{display:block;font-size:17px}
+label.set{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid #453653}label.set input[type=range]{width:46%;accent-color:var(--life);height:32px}label.set input[type=checkbox]{width:24px;height:24px;accent-color:var(--life)}label.set select{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:16px}
+#talk{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(680px,94vw);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 18px}#talk h3{font-size:26px;color:var(--life)}#talk p{font-size:19px;margin:6px 0 10px;min-height:52px}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:20px clamp(16px,5vw,64px);background:linear-gradient(90deg,#1a1522d9,#1a152200 62%);overflow:auto;touch-action:pan-y}
+#start h1{font-size:clamp(58px,min(13vw,17vh),118px);line-height:.95}#start .sub{font-size:20px;max-width:26em;margin:8px 0 14px}
+#make{width:min(390px,100%)}#make .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}#make .seg button{flex:1 1 72px;padding:4px 3px;min-height:42px}#make .seg .sw{flex:0 0 44px;padding:0}#make input{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:17px;margin:4px 0 12px;user-select:text;-webkit-user-select:text}
+#make .go{width:100%;min-height:54px;font-size:21px}
+@media(max-width:700px){#start{background:linear-gradient(0deg,#1a1522f5 45%,#1a152200 78%)}#start h1{font-size:64px;text-shadow:0 3px 14px #000}#start .sub{display:none}#make{width:100%}#make .seg{margin-bottom:7px}#make input{margin-bottom:7px}}
+#load{position:fixed;inset:0;background:#1a1522;display:grid;place-content:center;text-align:center;gap:12px}#load h1{font-size:74px}#load .bar{width:min(320px,80vw);margin:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.touch #act{bottom:262px}@media(max-height:480px){.touch #act{right:264px;bottom:20px}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas><div id="vig"></div>
+<div id="hud" class="hide">
+  <div id="me"><div class="nm"><span id="nm"></span><span id="gold"></span></div>
+    <div class="bar"><i id="hp" style="background:var(--hp)"></i><span id="hpt"></span></div>
+    <div class="bar"><i id="mp" style="background:var(--mp)"></i><span id="mpt"></span></div>
+    <div class="bar" id="xp"><i id="xpi" style="background:var(--life)"></i></div></div>
+  <div id="menu"></div><canvas id="mm" width="264" height="264"></canvas><div id="track"></div>
+  <div id="boss" class="hide"><h2 id="bn"></h2><div class="bar"><i id="bh" style="background:var(--rot)"></i></div></div>
+  <div id="log"></div><div id="msg"></div><button id="act" class="hide"></button><div id="skills"></div><div id="joy"><i></i></div>
+</div>
+<div id="start" class="hide"><div><h1>Agarot</h1><p class="sub">Okumen zstąpił na krainę i oddał puszczę smoczycy. Odbij ją, a las znów się zazieleni.</p></div><div id="make"></div></div>
+<div id="talk" class="hide"></div><div id="win" class="win hide"></div>
+<div id="load"><h1>Agarot</h1><div class="bar"><i id="lb" style="background:var(--life);width:4%"></i></div><p id="lt">Wczytuję puszczę…</p></div>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+<script>window.addEventListener('error',e=>{const l=document.getElementById('lt');if(l&&!window.READY)l.textContent='Nie udało się wczytać gry: '+(e.message||'brak połączenia')+'. Odśwież stronę.'},true)</script>
+<script src="assets.js" defer></script>
+<script type="module" src="game.js"></script>
+</body></html>
