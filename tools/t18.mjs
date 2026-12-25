@@ -1,0 +1,11 @@
+import {open,snap,srv} from './test.mjs';import {devices} from 'playwright';
+const {b,p}=await open(devices['iPhone 14']);await p.click('[data-v=mag]');await p.click('#goB');await p.waitForFunction(()=>G.state()==='play',null,{timeout:60000,polling:200});
+await p.evaluate(()=>{const P=G.P;P.gold=5000;P.sc=[2,0,0];const a=G.makeItem(8,0,3);a.up=3;P.bag.push(a,G.makeItem(8,0,2));G.pl.x=6;G.pl.z=46;G.pl.inv=99;const m=G.mobs.find(m=>m.d.elite&&!m.stat&&!m.boss);m.horde=0;m.x=6;m.z=44;G.hitMob(m,1e7,{},0,0);G.step(40)});
+console.log('dropy',await p.evaluate(()=>G.drops().map(d=>d.k+(d.k==='scroll'?d.gold:''))));await snap(p,'r1.png');
+await p.evaluate(()=>{const d=G.drops().find(d=>d.k==='scroll');G.pl.x=d.x;G.pl.z=d.z;G.step(3);for(let i=0;i<8;i++){const q=G.drops().find(d=>d.k==='scroll');if(!q)break;G.pl.x=q.x;G.pl.z=q.z;G.step(3);G.interact()}G.step(3)});console.log('zwoje',await p.evaluate(()=>JSON.stringify(G.P.sc)));
+await p.evaluate(()=>{G.bag(1)});const n=await p.$$('.tg [data-i]');await n[n.length-1].click();await snap(p,'r2.png');const f=()=>p.evaluate(()=>JSON.stringify([G.P.gold,G.P.sc,G.P.bag.map(i=>i.up),document.getElementById('up')?.innerText,document.getElementById('up')?.disabled]));console.log(await f());if(!await p.evaluate(()=>document.getElementById('up').disabled)){await p.click('#up');console.log(await f())}
+const n2=await p.$$('.tg [data-i]');await n2[0].click();console.log(await f());await snap(p,'r3.png');
+// odradzanie: stoję przy skrzyni i potworach 10 minut
+await p.evaluate(()=>{document.querySelector('#win button')?.click();G.close?.();const c=G.things().find(t=>t.k==='chest'&&!t.used);window.C=c;G.pl.x=c.x+1.2;G.pl.z=c.z;G.step(3);G.interact();for(const m of [...G.mobs])if(!m.stat&&!m.boss&&Math.hypot(m.x-c.x,m.z-c.z)<44)G.hitMob(m,1e7,{},0,0)});
+const cnt=()=>p.evaluate(()=>JSON.stringify([!!C.used,G.mobs.filter(m=>m.hp>0&&!m.stat&&!m.boss&&Math.hypot((m.hx??m.x)-C.x,(m.hz??m.z)-C.z)<40).length]));console.log('po zabiciu',await cnt());for(let i=0;i<40;i++)await p.evaluate(()=>{G.pl.inv=99;G.step(150,.1)});console.log('po 10 min obok',await cnt());
+await p.evaluate(()=>{G.pl.x=C.x>0?-50:50;G.pl.z=60});for(let i=0;i<16;i++)await p.evaluate(()=>{G.pl.inv=99;G.step(150,.1)});console.log('po 4 min daleko',await cnt());await b.close();srv.close();
