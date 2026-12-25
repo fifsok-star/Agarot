@@ -36,6 +36,8 @@ function hiss(t, len, g, f0, f1, out = mus, q = 1) {
 const SONG = {
   las: { bpm: 72, ch: [[45, 57, 60, 64], [41, 53, 57, 60], [48, 55, 60, 64], [43, 55, 59, 62]] },
   zycie: { bpm: 88, ch: [[48, 60, 64, 67], [43, 59, 62, 67], [45, 60, 64, 69], [41, 57, 60, 65]] },
+  pustynia: { bpm: 84, ch: [[38, 50, 54, 57], [39, 51, 55, 58], [38, 50, 57, 62], [36, 48, 55, 58]] }, gory: { bpm: 66, ch: [[40, 52, 55, 59], [36, 48, 55, 60], [38, 50, 57, 62], [35, 47, 54, 59]] }, lod: { bpm: 60, ch: [[45, 57, 64, 71], [41, 57, 60, 67], [38, 57, 62, 65], [40, 56, 59, 64]] }, cytadela: { bpm: 96, ch: [[36, 48, 51, 55], [37, 49, 52, 56], [36, 48, 51, 58], [34, 46, 50, 53]] }, loch: { bpm: 78, ch: [[33, 45, 48, 52], [32, 44, 47, 51], [33, 45, 51, 54], [28, 40, 47, 50]] },
+  final: { bpm: 162, ch: [[36, 48, 51, 55], [36, 48, 51, 56], [32, 48, 51, 56], [34, 46, 50, 53], [36, 48, 51, 55], [39, 51, 55, 58], [41, 48, 53, 56], [31, 47, 50, 55]] },
   boss: { bpm: 148, ch: [[38, 50, 53, 57], [38, 50, 53, 58], [34, 50, 53, 58], [36, 48, 52, 55], [38, 50, 53, 57], [41, 53, 57, 60], [43, 50, 55, 58], [33, 49, 52, 57]] },
 };
 function tick() {
@@ -45,7 +47,7 @@ function tick() {
 }
 function note(s, i, t) {
   const bar = Math.floor(i / 16), k = i % 16, c = s.ch[bar % s.ch.length], L = 60 / s.bpm * 4;
-  if (mode === 'boss') {
+  if (mode === 'boss' || mode === 'final') {
     if (k % 2 === 0) tone(t, c[0] + (k % 8 === 6 ? 7 : k % 8 === 4 ? 12 : 0), 0.19, 'sawtooth', 0.16, 900, 0.1);
     if ([0, 3, 6, 10, 12].includes(k)) drum(t, k ? 95 : 70, 0.28, 0.6); if (k % 4 === 2) hiss(t, 0.05, 0.1, 7000, 5000); if (k === 4 || k === 12) hiss(t, 0.16, 0.24, 1800, 700);
     if (k === 0) for (const n of c.slice(1)) { tone(t, n + 12, L * 1.02, 'sawtooth', 0.035, 1600, 0.7, 0.12); tone(t, n + 12.08, L, 'sawtooth', 0.03, 1500, 0.7, 0.12); }
@@ -68,7 +70,7 @@ export function play(n) {
     loot: () => [660, 880, 1100].forEach((f, i) => bl(f, i * 0.07, 0.14, 'triangle')), leg: () => [440, 554, 659, 880, 1108, 1318].forEach((f, i) => bl(f, i * 0.09, 0.2, 'triangle')),
     level: () => [523, 659, 784, 1046].forEach((f, i) => bl(f, i * 0.1, 0.22, 'triangle')), ui: () => bl(700, 0, 0.05, 'triangle'), heal: () => [520, 780].forEach((f, i) => bl(f, i * 0.1, 0.15)),
     bash: () => { drum(t, 130, 0.3, 1, sfx); hiss(t, 0.2, 0.5, 2200, 500, sfx, 4); }, holy: () => { [392, 587, 784].forEach((f, i) => bl(f, i * 0.03, 0.18)); hiss(t, 0.6, 0.15, 5000, 9000, sfx); },
-    boom: () => { drum(t, 80, 0.7, 1.2, sfx); hiss(t, 0.7, 0.9, 1400, 90, sfx); }, dodge: () => hiss(t, 0.2, 0.3, 500, 1500, sfx), shot: () => { bl(300 * v, 0, 0.16, 'sawtooth'); hiss(t, 0.2, 0.2, 2000, 600, sfx); },
+    boom: () => { drum(t, 80, 0.7, 1.2, sfx); hiss(t, 0.7, 0.9, 1400, 90, sfx); }, dodge: () => hiss(t, 0.2, 0.3, 500, 1500, sfx), zap: () => { hiss(t, 0.18, 0.6, 6000, 1800, sfx, 2); bl(180 * v, 0, 0.18, 'sawtooth'); }, arrow: () => { hiss(t, 0.12, 0.35, 2600, 5200, sfx, 3); drum(t, 260, 0.06, 0.3, sfx); }, cast: () => { bl(620 * v, 0, 0.09, 'triangle'); bl(930 * v, 0.03, 0.07, 'triangle'); hiss(t, 0.15, 0.12, 1500, 4000, sfx); }, chat: () => bl(880, 0, 0.08), shot: () => { bl(300 * v, 0, 0.16, 'sawtooth'); hiss(t, 0.2, 0.2, 2000, 600, sfx); },
     fire: () => hiss(t, 1.5, 0.8, 500, 900, sfx, 0.5), smith: () => [0, 0.16].forEach(d => { hiss(t + d, 0.05, 0.5, 6000, 3000, sfx); bl(1700, d, 0.12, 'triangle'); }), shatter: () => { hiss(t, 0.5, 0.7, 7000, 1500, sfx, 3); [1900, 1400, 1000].forEach((f, i) => bl(f, i * 0.05, 0.12, 'triangle')); },
     roar: () => { const o = ac.createOscillator(), a = ac.createGain(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 1.6); f.frequency.value = 700; a.gain.setValueAtTime(0.001, t); a.gain.linearRampToValueAtTime(0.7, t + 0.2); a.gain.exponentialRampToValueAtTime(0.001, t + 1.7); o.connect(f).connect(a).connect(sfx); o.start(t); o.stop(t + 1.8); hiss(t, 1.6, 0.9, 700, 150, sfx, 0.6); },
   })[n]?.();

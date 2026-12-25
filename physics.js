@@ -4,12 +4,12 @@ import { prop, solids } from './world.js';
 let RP, w, sc, hero, boss, bodies = []; export const breakables = [];
 const plank = new T.MeshStandardMaterial({ color: '#5f3a22', roughness: 0.9 }), wood = new T.MeshStandardMaterial({ color: '#8a5a36', roughness: 0.85, flatShading: true }), iron = new T.MeshStandardMaterial({ color: '#6d7384', roughness: 0.6, flatShading: true }), shard = new T.MeshStandardMaterial({ color: '#b03dff', emissive: '#8a1fe0', emissiveIntensity: 1.2, flatShading: true, roughness: 0.3 });
 const gBox = new T.BoxGeometry(1, 1, 1), gOct = new T.OctahedronGeometry(0.6, 0), Q = new T.Quaternion(), E = new T.Euler();
-export async function initPhysics(scene) {
-  sc = scene; try {
-    const m = await import('./vendor/rapier.js'); RP = m.default?.init ? m.default : m; await RP.init(); w = new RP.World({ x: 0, y: -16, z: 0 });
-    w.createCollider(RP.ColliderDesc.cuboid(120, 1, 140).setTranslation(0, -1, -14).setFriction(0.9)); for (const s of solids) w.createCollider(RP.ColliderDesc.cylinder(2, s.r).setTranslation(s.x, 2, s.z));
-    hero = w.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 1, 58)); w.createCollider(RP.ColliderDesc.capsule(0.5, 0.45), hero); boss = w.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -20, 0)); w.createCollider(RP.ColliderDesc.ball(2.2), boss);
-  } catch (e) { console.warn('Fizyka wyłączona', e); w = null; }
+export async function initPhysics(scene) { sc = scene; try { const m = await import('./vendor/rapier.js'); RP = m.default?.init ? m.default : m; await RP.init(); } catch (e) { console.warn('Fizyka wyłączona', e); RP = null; } }
+// Nowy świat fizyki dla każdej krainy
+export function resetPhysics() {
+  if (!RP) return; for (const r of [...bodies]) sc.remove(r.o); bodies = []; breakables.length = 0; if (w) w.free(); w = new RP.World({ x: 0, y: -16, z: 0 });
+  w.createCollider(RP.ColliderDesc.cuboid(120, 1, 140).setTranslation(0, -1, -14).setFriction(0.9)); for (const s of solids) w.createCollider(RP.ColliderDesc.cylinder(2, s.r).setTranslation(s.x, 2, s.z));
+  hero = w.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, 1, 58)); w.createCollider(RP.ColliderDesc.capsule(0.5, 0.45), hero); boss = w.createRigidBody(RP.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -20, 0)); w.createCollider(RP.ColliderDesc.ball(2.2), boss); addBreakables();
 }
 function body(o, p, half, vel, o2 = {}) {
   const b = w.createRigidBody(RP.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation(Q.setFromEuler(E.set(Math.random() * 6 * (o2.up ? 0 : 1), Math.random() * 6, 0))).setLinearDamping(o2.damp || 0.15).setAngularDamping(o2.up ? 1.2 : 0.5));
@@ -26,8 +26,8 @@ export function bones(m, from, f) {
 export function shatter(x, y, z, kind, n, f = 7, from) {
   if (!w) return; for (let i = 0; i < n; i++) { const o = kind === 'wood' ? new T.Mesh(gBox, i % 5 ? wood : iron) : new T.Mesh(gOct, shard); const a = kind === 'wood' ? [0.1 + Math.random() * 0.1, 0.35 + Math.random() * 0.4, 0.06] : [0.15 + Math.random() * 0.4, 0.4 + Math.random() * 0.9, 0.15 + Math.random() * 0.3]; o.scale.set(...a); o.castShadow = true; const q = Math.random() * 6.28; body(o, { x: x + Math.cos(q) * 0.4, y: y * (0.3 + Math.random()), z: z + Math.sin(q) * 0.4 }, a.map(v => v * (kind === 'wood' ? 0.5 : 0.4)), from ? fly(x - from.x, z - from.z, f, 4) : fly(Math.cos(q), Math.sin(q), f, 7)); }
 }
-export function addBreakables() {
-  if (!w) return; const L = [[9, 58], [10.4, 59], [-9.5, 60], [6, 48], [-6.5, 46], [-7.4, 45], [-32, 38], [-33.4, 37.2], [-46, 22], [-30, 24], [36, 2], [37.3, 2.8], [50, 18], [35, 18], [20, 42], [25, 34], [26.2, 34.6], [-22, -18], [-23.5, -17.6], [-40, -16], [-20, -34], [30, -30], [31.3, -29], [37, -34], [5, -12], [-6, -34], [-7.2, -33.2], [6, -44], [-6, -54], [6.5, -54]];
+function addBreakables() {
+  const L = [[9, 58], [10.4, 59], [-9.5, 60], [6, 48], [-6.5, 46], [-7.4, 45], [-32, 38], [-33.4, 37.2], [-46, 22], [-30, 24], [36, 2], [37.3, 2.8], [50, 18], [35, 18], [20, 42], [25, 34], [26.2, 34.6], [-22, -18], [-23.5, -17.6], [-40, -16], [-20, -34], [30, -30], [31.3, -29], [37, -34], [5, -12], [-6, -34], [-7.2, -33.2], [6, -44], [-3.5, -56], [3.5, -56]].filter(([x, z]) => !solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 0.6));
   L.forEach(([x, z], i) => { const c = i % 3 === 1, o = c ? new T.Group() : prop('barrel_large'); if (c) { const m = new T.Mesh(gBox, wood); m.castShadow = m.receiveShadow = true; m.scale.setScalar(1.1); o.add(m); const bar = (x, y, z, a, b, c2) => { const e = new T.Mesh(gBox, plank); e.position.set(x, y, z); e.scale.set(a, b, c2); e.castShadow = true; o.add(e); }; for (const s of [-1, 1]) for (const k of [-1, 1]) { bar(s * 0.52, 0, k * 0.52, 0.17, 1.2, 0.17); bar(0, s * 0.52, k * 0.52, 1.2, 0.17, 0.17); bar(s * 0.52, k * 0.52, 0, 0.17, 0.17, 1.2); } } else { o.position.set(0, 0, 0); o.scale.multiplyScalar(0.62); }
     const r = body(o, { x, y: c ? 0.6 : 0.65, z }, c ? [0.55, 0.55, 0.55] : [0.5, 0.6], null, { cyl: !c, up: 1, life: 1e9, damp: 1.4, den: 0.5, oy: c ? 0 : -0.6 }); r.hit = 1; breakables.push(r); });
 }

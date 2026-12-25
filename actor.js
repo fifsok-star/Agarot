@@ -1,7 +1,7 @@
 // Animowana postać: ładowanie modelu, animacje, broń, błysk po trafieniu
 import * as T from 'three';
 import { inst, prop, ANIM, M } from './world.js';
-const LIB = { wolf: 'wolf_a', spider: 'spider_a', dragon: 'dragon_a' };
+const LIB = { wolf: 'wolf_a', spider: 'spider_a', dragon: 'dragon_a', bear: 'wolf_a', snake: 'snake_a', trex: 'kaiju_a', eagle: 'bird_a' };
 export class Actor {
   constructor(mdl, scale = 1) {
     this.g = new T.Group(); this.o = inst(mdl); this.o.scale.multiplyScalar(scale); this.g.add(this.o); this.mx = new T.AnimationMixer(this.o); this.lib = ANIM[LIB[mdl] || 'anims']; this.acts = {}; this.fl = 0; this.mats = [];

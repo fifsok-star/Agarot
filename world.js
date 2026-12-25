@@ -7,8 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const M = {}, PROPS = {}, ANIM = {};
 export const U = { uR: { value: 0 }, uC: { value: new T.Vector2(0, -84) }, uP: { value: new T.Vector3() }, uT: { value: 0 }, uD: { value: new T.Vector2(0, 1) }, uF: { value: new T.Vector3(9, 1.7, 1.1) } };
-export const AREAS = { oboz: [0, 64, 15], wilki: [-38, 30, 17], pajaki: [42, 10, 17], cment: [-32, -28, 21], arena: [0, -84, 21], polana: [22, 38, 9], ruiny: [34, -34, 12], serce: [-34, -88, 10], posag: [0, -107, 8] };
-const PATHS = [[[0, 62], [-2, 44], [2, 24], [-2, 4], [2, -18], [-1, -40], [0, -62], [0, -84]], [[-2, 42], [-18, 38], [-38, 30]], [[2, 22], [20, 18], [42, 10]], [[0, -6], [-16, -16], [-32, -28]], [[2, 40], [22, 38]], [[2, -20], [18, -28], [34, -34]]];
+const BASE = { oboz: [0, 64, 15], arena: [0, -84, 21] };
+export let AREAS = {}, PATHS = [], Z = null;
 export const solids = [];
 let seed = 7; export const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
@@ -25,7 +25,7 @@ export async function loadAll(prog) {
     const g = await L.parseAsync(b.buffer, ''); prog(++i / names.length);
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 4; o.material.metalness = 0; o.material.roughness = Math.max(0.65, o.material.roughness); } });
     if (/^custom/.test(n)) g.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.side = T.DoubleSide; if (o.material.emissiveIntensity > 1) o.material.emissiveIntensity = 1.5; } });
-    if (/^(weapons|hal|dun|custom2?)$/.test(n)) g.scene.children.slice().forEach(c => { PROPS[c.name.replace(/^P_/, '')] = c; });
+    if (/^(weapons|hal|dun|custom\d?|weapons2)$/.test(n)) g.scene.children.slice().forEach(c => { PROPS[c.name.replace(/^P_/, '')] = c; });
     if (/^(anims|\w+_a)$/.test(n)) ANIM[n] = Object.fromEntries(g.animations.map(a => [a.name, a])); else M[n] = g.scene;
   }));
   window.ASSETS = null;
@@ -67,77 +67,86 @@ function treeGeos() {
   const bush = [[0, 0.35, 0, 0.6], [0.5, 0.25, 0.2, 0.42], [-0.4, 0.28, 0.25, 0.45]].map(([x, y, z, r]) => { const g = new T.IcosahedronGeometry(r, 0); g.translate(x, y, z); return paint(g, new T.Color().setScalar(0.85 + y * 0.4)); });
   const blade = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, g = new T.BufferGeometry(); const c = Math.cos(a), s = Math.sin(a), h = 0.32 + (i % 3) * 0.12; g.setAttribute('position', new T.Float32BufferAttribute([c * 0.05 - s * 0.05, 0, s * 0.05 + c * 0.05, c * 0.05 + s * 0.05, 0, s * 0.05 - c * 0.05, c * 0.24, h, s * 0.24], 3)); g.setAttribute('normal', new T.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('color', new T.Float32BufferAttribute([0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 1.15, 1.15, 1.15], 3)); blade.push(g); }
   const fl = []; for (let i = 0; i < 5; i++) { const g = new T.CircleGeometry(0.09, 5); g.rotateX(-1.2); g.translate(0, 0.42, 0.1); g.rotateY(i * 1.257); fl.push(paint(g, '#fff')); }
-  return { pine: mergeGeometries(pine), oak: mergeGeometries(oak), trunk: trunk(2.6), bush: mergeGeometries(bush), blade: mergeGeometries(blade), flower: mergeGeometries(fl) };
+  const st = new T.IcosahedronGeometry(0.62, 1), sp = st.attributes.position; for (let i = 0; i < sp.count; i++) { const k = 1 + Math.sin(sp.getX(i) * 9 + sp.getZ(i) * 7) * 0.14; sp.setXYZ(i, sp.getX(i) * k * 1.15, sp.getY(i) * k * 0.75 + 0.22, sp.getZ(i) * k); }
+  return { stone: paint(st, '#ddd'), pine: mergeGeometries(pine), oak: mergeGeometries(oak), trunk: trunk(2.6), bush: mergeGeometries(bush), blade: mergeGeometries(blade), flower: mergeGeometries(fl) };
 }
 // Instancje dzielone na kwadraty 40 m, żeby karta rysowała tylko to, co widać
-function scatter(scene, geo, mat, list, shadow, grp) {
+function scatter(scene, geo, mat, list, shadow, grp, base) {
   const ch = {}; for (const t of list) (ch[Math.floor(t.x / 40) + ',' + Math.floor(t.z / 40)] ??= []).push(t);
   const m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), c = new T.Color();
   for (const k in ch) {
     const l = ch[k], im = new T.InstancedMesh(geo, mat, l.length);
-    l.forEach((t, i) => { e.set(t.tx || 0, t.r, t.tz || 0); im.setMatrixAt(i, m4.compose(new T.Vector3(t.x, t.y || 0, t.z), q.setFromEuler(e), new T.Vector3(t.s, t.s * (t.sy || 1), t.s))); });
+    l.forEach((t, i) => { e.set(t.tx || 0, t.r, t.tz || 0); m4.compose(new T.Vector3(t.x, t.y || 0, t.z), q.setFromEuler(e), new T.Vector3(t.s, t.s * (t.sy || 1), t.s)); if (base) m4.multiply(base); im.setMatrixAt(i, m4); });
     im.castShadow = !!shadow; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); if (grp) grp.push(im);
   }
 }
 export const grass = [];
-export function buildWorld(scene) {
+let root = null, GEO = null;
+// Rekwizyty z Blendera rozsiane po krainie: jedna instancja na siatkę, kolory gasną w martwej krainie
+const natCache = new Map();
+function natMat(m) {
+  if (natCache.has(m)) return natCache.get(m); const q = new T.MeshLambertMaterial({ color: m.color, map: m.map, flatShading: !m.map, side: T.DoubleSide, emissive: m.emissive, emissiveIntensity: Math.min(1, m.emissiveIntensity || 1) });
+  q.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+      vW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+    #else
+      vW=(modelMatrix*vec4(transformed,1.)).xyz;
+    #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;uniform float uR;uniform vec2 uC,uD;uniform vec3 uP,uF;').replace('#include <map_fragment>', `#include <map_fragment>
+      float ld=distance(vW.xz,uC);float life=smoothstep(uR,uR-9.,ld);float gy=dot(diffuseColor.rgb,vec3(.3,.5,.2));diffuseColor.rgb=mix(mix(vec3(gy),diffuseColor.rgb,.45)*vec3(.78,.74,.9),diffuseColor.rgb,life);
+      vec2 q=vW.xz-uP.xz;float al=dot(q,uD);float pe=abs(q.x*uD.y-q.y*uD.x);if(vW.y>uF.z&&al>.6&&al<uF.x&&pe<2.6&&vW.y<2.+al*uF.y){if(mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5||mod(floor(gl_FragCoord.x*.5)+floor(gl_FragCoord.y*.5),2.)<.5)discard;}`); };
+  q.customProgramCacheKey = () => 'nat' + (m.map ? 1 : 0); natCache.set(m, q); return q;
+}
+function scatterProp(sc, name, list, shadow = 1) { if (!list.length || !PROPS[name]) return; const o = PROPS[name]; o.position.set(0, 0, 0); o.updateMatrixWorld(true); o.traverse(c => { if (c.isMesh) scatter(sc, c.geometry, natMat(c.material), list, shadow, null, c.matrixWorld); }); }
+const tooNear = (x, z, r) => solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + r);
+export function clearWorld(scene) { if (root) { scene.remove(root); root.traverse(o => { if (o.userData.own) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); } root = null; grass.length = 0; solids.length = 0; heart.mats = []; heart.leaves = null; heart.done = 0; }
+export function buildWorld(scene, zone, sd = 7) {
+  clearWorld(scene); Z = zone; seed = sd; root = new T.Group(); scene.add(root); AREAS = { ...BASE, ...zone.areas }; PATHS = zone.paths; if (!GEO) GEO = treeGeos(); const G = GEO, sc = root;
+  const col = (l, n, dirt, v, c, c2) => c.set(l[0]).lerp(c2.set(l[1]), T.MathUtils.clamp(0.45 + n * 0.48, 0, 1)).lerp(c2.set(l[2]), dirt).multiplyScalar(v);
   // Teren
   const g = new T.PlaneGeometry(220, 260, 176, 208); g.rotateX(-Math.PI / 2); g.translate(0, 0, -14);
-  const p = g.attributes.position, A = new Float32Array(p.count * 3), B = new Float32Array(p.count * 3), c = new T.Color(), c2 = new T.Color();
+  const p = g.attributes.position, A = new Float32Array(p.count * 3), B = new Float32Array(p.count * 3), c = new T.Color(), c2 = new T.Color(), hill = zone.tight ? 0.9 : 0.55, top = zone.lvl >= 11 ? 14 : 9;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), n = n2(x, z), pd = pathD(x, z), ad = areaD(x, z), out = Math.max(0, Math.abs(x) - 74, z - 84, -112 - z);
-    p.setY(i, out > 0 ? Math.min(9, out * 0.55) * (0.8 + n * 0.3) : ad > 1 && pd > 3 ? Math.max(0, n * 0.18) : 0);
+    const x = p.getX(i), z = p.getZ(i), n = n2(x, z), pd = pathD(x, z), ad = areaD(x, z), out = zone.tight ? Math.max(0, Math.min(pd - 6.5, ad - 1.5)) : Math.max(0, Math.abs(x) - 74, z - 84, -112 - z);
+    p.setY(i, out > 0 ? Math.min(top, out * hill) * (0.8 + n * 0.3) : ad > 1 && pd > 3 ? Math.max(0, n * 0.18) : 0);
     const dirt = Math.max(T.MathUtils.smoothstep(2.6 + n * 0.8 - pd, 0, 1.6), T.MathUtils.smoothstep(-ad - 4 + n * 2.4, 0, 5) * 0.65), v = 0.93 + n * 0.12 + ((i * 7919) % 13) * 0.006;
-    c.set('#4a5b58').lerp(c2.set('#5d4f68'), T.MathUtils.clamp(0.4 + n * 0.45, 0, 1)).lerp(c2.set('#7d6f6b'), dirt).multiplyScalar(v); A.set([c.r, c.g, c.b], i * 3);
-    c.set('#69b03c').lerp(c2.set('#8cc84a'), T.MathUtils.clamp(0.5 + n * 0.5, 0, 1)).lerp(c2.set('#c9a872'), dirt).multiplyScalar(v); B.set([c.r, c.g, c.b], i * 3);
+    col(zone.ground.d, n, dirt, v, c, c2); A.set([c.r, c.g, c.b], i * 3); col(zone.ground.a, n, dirt, v, c, c2); B.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new T.BufferAttribute(A, 3)); g.setAttribute('colB', new T.BufferAttribute(B, 3)); g.computeVertexNormals();
-  const gr = new T.Mesh(g, lifeMat('#fff', '#fff', { ground: 1, vc: 1 })); gr.receiveShadow = true; scene.add(gr);
-  // Roślinność
-  const G = treeGeos(), L = { pine: [], oak: [], bush: [], blade: [], flower: [], dead: [] };
-  for (let x = -100; x < 100; x += 3.3) for (let z = -132; z < 104; z += 3.3) {
-    const px = x + rnd() * 2.6, pz = z + rnd() * 2.6, pd = pathD(px, pz), ad = areaD(px, pz), n = n2(px, pz), edge = !inWorld(px, pz);
-    if (pd < 3.4 || ad < 1.4) continue; const far = Math.min(pd, ad + 2);
-    if (rnd() > (edge ? 0.8 : far > 9 ? 0.62 : 0.4)) { if (rnd() < 0.35) L.bush.push({ x: px, z: pz, r: rnd() * 6, s: 0.8 + rnd() * 0.7 }); continue; }
-    const s = 0.85 + rnd() * 0.65, y = edge ? Math.min(8, Math.max(0, Math.abs(px) - 74, pz - 84, -112 - pz) * 0.5) : 0, t = { x: px, z: pz, y, r: rnd() * 6, s, sy: 0.9 + rnd() * 0.35 };
-    (n + rnd() * 0.8 > 0.5 ? L.oak : L.pine).push(t); if (!edge) solids.push({ x: px, z: pz, r: 0.42 * s });
-  }
-  for (let i = 0; i < 9000; i++) { const x = rnd() * 156 - 78, z = rnd() * 202 - 114, pd = pathD(x, z); if (pd < 1.6 + rnd() || areaD(x, z) < -3 && rnd() < 0.6) continue; const o = { x, z, r: rnd() * 6, s: 0.8 + rnd() * 0.9 }; (i % 7 ? L.blade : L.flower).push(o); }
-  const bark = lifeMat('#4d4250', '#7a5636', { vc: 1, fade: 1 });
-  scatter(scene, G.trunk, bark, [...L.pine, ...L.oak], 1);
-  scatter(scene, G.pine, lifeMat('#46635f', '#3f9142', { vc: 1, wind: 0.012, fade: 1 }), L.pine, 1);
-  scatter(scene, G.oak, lifeMat('#6d5878', '#79bf3f', { vc: 1, wind: 0.012, fade: 1 }), L.oak, 1);
-  scatter(scene, G.bush, lifeMat('#58506a', '#5da83a', { vc: 1, wind: 0.03 }), L.bush, 1);
-  scatter(scene, G.blade, lifeMat('#76827a', '#a4dc55', { vc: 1, wind: 0.16, ds: 1 }), L.blade, 0, grass);
-  scatter(scene, G.flower, lifeMat('#5c5066', '#ffe9f4', { vc: 1, wind: 0.1, ds: 1 }), L.flower, 0, grass);
-  // Rekwizyty: [nazwa, x, z, obrót, skala, promień kolizji]
-  const put = (n, x, z, r = 0, s = 1, col = 0) => { const o = prop(n); o.position.set(x, 0, z); o.rotation.y = r; o.scale.multiplyScalar(s); scene.add(o); if (col) solids.push({ x, z, r: col }); return o; };
-  put('crates_stacked', 7, 70, 0.4, 1, 1.5); put('barrel_large', 12.6, 68, 0, 1, 1); put('barrel_small_stack', -9, 71, 1, 1, 1.2); put('table_medium_decorated_A', 4.6, 71.5, 0.5, 1, 1.4); put('r_kuznia', 11.8, 61.5, -1.3, 1.1, 1.8); solids.push({ x: 11, z: 63.6, r: 0.9 }); put('r_namiot', -10.6, 66.5, 1.1, 1.1, 2.1); put('r_namiot', 9.8, 74.5, 3.6, 1, 1.9); put('r_studnia', -5.4, 74, 0.4, 1, 1.5); put('r_woz', 8.6, 47, 0.7, 1, 1.6);
-  put('r_luk', -0.8, -38, 0.05, 1.25); solids.push({ x: -3.3, z: -38, r: 0.8 }, { x: 1.7, z: -38, r: 0.8 }); put('r_luk', 33, -25, 0.5, 1.1); solids.push({ x: 31.1, z: -24, r: 0.7 }, { x: 34.9, z: -26, r: 0.7 }); put('r_oltarz', 34, -42, 0, 1.1, 1.8);
-  for (const [x, z, r] of [[-29, 21, 0.6], [-50, 40, 2.3], [33, 1, 0.7], [52, 20, -2.2], [-14, -30, -1.2], [-46, -14, 2.3], [5.5, -50, -0.6], [-7, -50, 0.6]]) put('r_totem', x, z, r, 1.05, 0.6);
-  for (const [x, z, s] of [[14, 24, 1], [-9, 33, 1.2], [47, 21, 1.4], [35, 21, 1], [55, 8, 1.3], [-24, 10, 1.1], [-9, -4, 0.9], [8, -31, 1.2], [-20, 25, 1], [27, -14, 1.3], [-52, 22, 1.2], [18, 46, 1]]) put('r_grzyby', x, z, x, s, 0.5 * s); put('bench', -3.6, 67.6, 2.4, 1, 0.7); put('bench', 3.2, 67.8, -2.4, 1, 0.7);
-  put('banner_shield_blue', -11.5, 57, 0.6, 1.1); put('post_lantern', -4, 52, 0, 1, 0.4); put('post_lantern', 5, 51, 3, 1, 0.4); put('post_lantern', 4.6, 26, 3, 1, 0.4); put('post_skull', -4.6, 2, 0.4, 1, 0.4); put('post_skull', -14, -10, 1, 1, 0.4); put('post_lantern', 5, -20, 3, 1, 0.4);
-  for (let i = 0; i < 9; i++) { const a = 0.5 + i * 0.33 + (i > 4 ? 0.7 : 0); put(i % 4 == 2 ? 'fence_broken' : 'fence', Math.sin(a + 0.6) * 15.5, 64 + Math.cos(a + 0.6) * 15.5, a + 0.6, 1, 1.4); }
-  // Cmentarz
-  put('crypt', -45, -40, 0.75, 1.25, 4.4); put('shrine_candles', -30, -30, 0.3, 1.1, 1.2);
-  const gv = ['grave_A', 'grave_B', 'grave_A_destroyed', 'gravestone', 'gravemarker_A', 'gravemarker_B'];
-  for (let i = 0; i < 16; i++) { const x = -44 + (i % 5) * 6.2 + rnd() * 1.6, z = -42 + Math.floor(i / 5) * 8 + rnd() * 1.6; if (Math.hypot(x + 45, z + 40) < 7 || Math.hypot(x + 30, z + 30) < 3 || pathD(x, z) < 2.5) continue; put(gv[Math.floor(rnd() * 6)], x, z, (rnd() - 0.5) * 0.5, 1, 0.9); }
-  for (let i = 0; i < 12; i++) { const a = i * 0.52; if (pathD(-32 + Math.sin(a) * 21, -28 + Math.cos(a) * 21) > 4) put(i % 3 ? 'fence' : 'fence_broken', -32 + Math.sin(a) * 21, -28 + Math.cos(a) * 21, a, 1, 1.5); }
-  put('tree_dead_large', -22, -42, 1, 1, 0.8); put('tree_dead_medium', -48, -20, 2, 1, 0.7); put('tree_dead_large', 50, 2, 1, 1, 0.8); put('tree_dead_medium', 33, 18, 0, 1, 0.7);
-  put('pillar_decorated', 28, -40, 0, 1, 1.2); put('pillar_decorated', 40, -40, 0, 1, 1.2); put('rubble_large', 41, -28, 1, 0.7, 1.8); put('bone_A', 36, -32, 1); put('skull', 33, -37, 2); put('bone_B', 44, 14, 1); put('bone_C', 40, 4, 1); put('skull', 38, 13, 1);
-  // Arena
-  put('brama', 0, -61, 0, 1.05); solids.push({ x: -4.7, z: -61, r: 1.5 }, { x: 4.7, z: -61, r: 1.5 }); put('okumen', 0, -110, 0, 1.15); solids.push({ x: 0, z: -110, r: 3.4 });
-  heartTree(scene, G.oak);
-  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const x = Math.sin(a) * 22.5, z = -84 + Math.cos(a) * 22.5; if (pathD(x, z) < 5 || (z < -103 && Math.abs(x) < 6)) continue; put(i % 3 ? 'pillar' : 'rubble_large', x, z, a, i % 3 ? 1.5 : 0.75, 1.9); }
+  const gr = new T.Mesh(g, lifeMat('#fff', '#fff', { ground: 1, vc: 1 })); gr.userData.own = 1; gr.receiveShadow = true; sc.add(gr);
+  // Rekwizyty: [nazwa, x, z, obrót, skala, promień kolizji]. Ujemny promień oznacza łuk z dwoma filarami.
+  const put = (n, x, z, r = 0, s = 1, cr = 0) => { if (n === 'SERCE') { heartTree(sc, G.oak); return; } const o = prop(n); o.position.set(x, 0, z); o.rotation.y = r; o.scale.multiplyScalar(s); sc.add(o); if (cr > 0) solids.push({ x, z, r: cr }); if (cr < 0) for (const e of [-1, 1]) solids.push({ x: x + Math.cos(r) * cr * e, z: z - Math.sin(r) * cr * e, r: 0.8 * Math.max(1, s * 0.8) }); return o; };
+  // Obóz
+  if (!zone.dung) {
+    for (const a of [['crates_stacked', 7, 70, 0.4, 1, 1.5], ['barrel_large', 12.6, 68, 0, 1, 1], ['barrel_small_stack', -9, 71, 1, 1, 1.2], ['table_medium_decorated_A', 4.6, 71.5, 0.5, 1, 1.4], ['r_kuznia', 11.8, 61.5, -1.3, 1.1, 1.8], ['r_namiot', -10.6, 66.5, 1.1, 1.1, 2.1], ['r_namiot', 9.8, 74.5, 3.6, 1, 1.9], ['r_studnia', -5.4, 74, 0.4, 1, 1.5], ['r_woz', 8.6, 47, 0.7, 1, 1.6], ['bench', -3.6, 67.6, 2.4, 1, 0.7], ['bench', 3.2, 67.8, -2.4, 1, 0.7], ['r_mapa', 5.4, 57, -0.4, 1.15, 0.9], ['r_portal', -12.4, 57.4, 0.95, 1, 0], ['post_lantern', -4, 52, 0, 1, 0.4], ['post_lantern', 5, 51, 3, 1, 0.4], ['post_lantern', 4.6, 26, 3, 1, 0.4], ['post_lantern', 5, -20, 3, 1, 0.4]]) put(...a); solids.push({ x: 11, z: 63.6, r: 0.9 }, { x: -13.6, z: 55.7, r: 0.7 }, { x: -11.2, z: 59.1, r: 0.7 });
+    for (let i = 0; i < 9; i++) { const a = 0.5 + i * 0.33 + (i > 4 ? 0.7 : 0), x = Math.sin(a + 0.6) * 15.5, z = 64 + Math.cos(a + 0.6) * 15.5; if (!tooNear(x, z, 1.6)) put(i % 4 == 2 ? 'fence_broken' : 'fence', x, z, a + 0.6, 1, 1.4); }
+  } else put('r_portal', 0, 71, Math.PI, 1, 0);
+  const gt = zone.gate; put(gt[0], 0, -61, 0, gt[1]); for (const e of [-1, 1]) solids.push({ x: e * 4.6, z: -61, r: 1.4 }); for (const a of zone.set) put(...a);
+  if (zone.graves) { const [gx, gz] = zone.graves, gv = ['grave_A', 'grave_B', 'grave_A_destroyed', 'gravestone', 'gravemarker_A', 'gravemarker_B']; for (let i = 0; i < 16; i++) { const x = gx - 12 + (i % 5) * 6.2 + rnd() * 1.6, z = gz - 14 + Math.floor(i / 5) * 8 + rnd() * 1.6; if (tooNear(x, z, 1.5) || pathD(x, z) < 2.5) continue; put(gv[Math.floor(rnd() * 6)], x, z, (rnd() - 0.5) * 0.5, 1, 0.9); } for (let i = 0; i < 12; i++) { const a = i * 0.52, x = gx + Math.sin(a) * 21, z = gz + Math.cos(a) * 21; if (pathD(x, z) > 4) put(i % 3 ? 'fence' : 'fence_broken', x, z, a, 1, 1.5); } }
+  for (const [n, s, r] of zone.decor) for (let i = 0; i < 9; i++) { const k = Object.values(zone.areas)[i % 5], a = rnd() * 6.28, x = k[0] + Math.cos(a) * (k[2] - 2), z = k[1] + Math.sin(a) * (k[2] - 2); if (pathD(x, z) > 2.8 && !tooNear(x, z, 1.4) && inWorld(x, z)) put(n, x, z, a, s * (0.85 + rnd() * 0.4), r); }
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = Math.sin(a) * 22.5, z = -84 + Math.cos(a) * 22.5; if (pathD(x, z) < 5 || (z < -103 && Math.abs(x) < 7) || tooNear(x, z, 1.4)) continue; put(i % 3 ? 'pillar' : 'rubble_large', x, z, a, i % 3 ? 1.5 : 0.75, 1.9); }
   put('bone_A', 8, -90, 1, 1.6); put('bone_B', -9, -79, 2, 1.6); put('skull', -6, -93, 1, 1.6); put('skull', 11, -78, 4, 1.4);
+  // Roślinność
+  const V = zone.veg, L = { pine: [], oak: [], bush: [], blade: [], flower: [], stone: [] }, PL = zone.props.map(() => []), trees = V.pine || V.oak, near0 = solids.slice();
+  for (let x = -100; x < 100; x += 3.3) for (let z = -132; z < 104; z += 3.3) {
+    const px = x + rnd() * 2.6, pz = z + rnd() * 2.6, pd = pathD(px, pz), ad = areaD(px, pz), n = n2(px, pz), edge = !inWorld(px, pz), wall = zone.tight && Math.min(pd - 6, ad - 1) > 0 && Math.min(pd, ad + 4) < 12;
+    if (pd < 3.4 || ad < 1.4 || (zone.tight && !wall) || near0.some(s => Math.hypot(s.x - px, s.z - pz) < s.r + 1.3)) continue; const far = Math.min(pd, ad + 2);
+    if (rnd() > (edge ? Math.max(0.5, zone.dens) : zone.tight ? zone.dens : far > 9 ? zone.dens : zone.dens * 0.65)) { if (rnd() < 0.35) (V.bush && rnd() < 0.8 ? L.bush : L.stone).push({ x: px, z: pz, r: rnd() * 6, s: 0.7 + rnd() * 0.8 }); continue; }
+    const s = 0.85 + rnd() * 0.65, out = zone.tight ? Math.max(0, Math.min(pd - 6.5, ad - 1.5)) : edge ? Math.max(0, Math.abs(px) - 74, pz - 84, -112 - pz) : 0, y = Math.min(8, out * hill * 0.85), t = { x: px, z: pz, y, r: rnd() * 6, s, sy: 0.9 + rnd() * 0.35 };
+    let q = rnd(), k = -1; for (let i = 0; i < zone.props.length; i++) { if (q < zone.props[i][3]) { k = i; break; } q -= zone.props[i][3]; }
+    if (k >= 0) { t.s *= zone.props[k][1]; PL[k].push(t); if (!edge) solids.push({ x: px, z: pz, r: zone.props[k][2] * t.s }); } else if (trees) { (V.oak && (!V.pine || n + rnd() * 0.8 > 0.5) ? L.oak : L.pine).push(t); if (!edge) solids.push({ x: px, z: pz, r: 0.42 * s }); } else L.stone.push({ ...t, s: s * 1.5 });
+  }
+  for (let i = 0; i < zone.grass; i++) { const x = rnd() * 156 - 78, z = rnd() * 202 - 114, pd = pathD(x, z), ad = areaD(x, z); if (pd < 1.6 + rnd() || (ad < -3 && rnd() < 0.6) || (zone.tight && Math.min(pd - 5, ad) > 0)) continue; (i % 7 && V.blade ? L.blade : V.flower ? L.flower : L.blade).push({ x, z, r: rnd() * 6, s: 0.8 + rnd() * 0.9 }); }
+  const O = { trunk: { vc: 1, fade: 1 }, pine: { vc: 1, wind: 0.012, fade: 1 }, oak: { vc: 1, wind: 0.012, fade: 1 }, bush: { vc: 1, wind: 0.03 }, blade: { vc: 1, wind: 0.16, ds: 1 }, flower: { vc: 1, wind: 0.1, ds: 1 }, stone: { vc: 1 } }; L.trunk = [...L.pine, ...L.oak];
+  for (const k in O) if (V[k] && L[k].length) scatter(sc, G[k], lifeMat(V[k][0], V[k][1], O[k]), L[k], !/blade|flower/.test(k), /blade|flower/.test(k) ? grass : null);
+  zone.props.forEach((q, i) => scatterProp(sc, q[0], PL[i]));
 }
-
 // Serce Puszczy: ogromne drzewo z Blendera. Liście wyrastają, gdy dotrze fala życia.
 export const heart = { leaves: null, mats: [], x: -34, z: -89 };
 function heartTree(scene, geo) {
-  const o = prop('serce'); o.position.set(heart.x, 0, heart.z); o.rotation.y = 0.75; scene.add(o); solids.push({ x: heart.x, z: heart.z, r: 3 }); o.traverse(c => { if (c.isMesh) heart.mats.push(c.material); });
+  const o = prop('serce'); o.position.set(heart.x, 0, heart.z); o.rotation.y = 0.75; scene.add(o); solids.push({ x: heart.x, z: heart.z, r: 3 }); o.traverse(c => { if (c.isMesh) { c.material = c.material.clone(); heart.mats.push(c.material); } });
   const tips = [[3.35, .73, 16.16], [5.71, -1.69, 14.21], [2.97, -.96, 14.94], [.92, 5.67, 14.53], [1.67, 4.7, 15.13], [1.19, 6.64, 15.57], [-.56, 8.26, 14.92], [1.65, 6.37, 13.26], [-7.57, -.03, 14.07], [-7.35, -2.34, 13.99], [-5.06, -1.95, 14.15], [-1.1, -4.46, 16.4], [.17, -1.9, 16.28], [1.24, -.69, 14.26], [4.92, -4.76, 16.11], [4.28, -2.01, 16.12], [4.92, -.56, 15.21], [-3.4, 3.4, 15], [-3, 0, 17]];
-  const g = heart.leaves = new T.InstancedMesh(geo, lifeMat('#6d5878', '#8fd14a', { vc: 1, wind: 0.01 }), tips.length); const d = new T.Object3D(); tips.forEach(([x, y, z], i) => { d.position.set(x, z - 5.4, -y); d.scale.setScalar(1.35 + (i % 3) * 0.3); d.rotation.y = i; d.updateMatrix(); g.setMatrixAt(i, d.matrix); }); g.castShadow = true; g.frustumCulled = false; g.visible = false; o.add(g);
+  const g = heart.leaves = new T.InstancedMesh(geo, lifeMat('#6d5878', '#8fd14a', { vc: 1, wind: 0.01 }), tips.length); const d = new T.Object3D(); tips.forEach(([x, y, z], i) => { d.position.set(x, z - 5.4, -y); d.scale.setScalar(1.35 + (i % 3) * 0.3); d.rotation.y = i; d.updateMatrix(); g.setMatrixAt(i, d.matrix); }); g.castShadow = true; g.frustumCulled = false; g.visible = false; g.userData.own = 0; o.add(g);
 }
 // Tekstura miękkiej poświaty
 export const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#ffffff88'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
