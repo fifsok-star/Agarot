@@ -62,13 +62,27 @@ export const BASES = [
   { s: 'bron', n: 'Królewska klinga', g: 'f', mdl: 'sword_2handed_color', dmg: 12, spd: 0.86 },
   { s: 'bron', n: 'Wielki topór', g: 'm', mdl: 'axe_2handed', dmg: 15, spd: 0.72 },
   { s: 'bron', n: 'Rdzawy tasak', g: 'm', mdl: 'Skeleton_Axe', dmg: 12, spd: 0.84 },
+  { s: 'bron', n: 'Szabla', g: 'f', mdl: 'w_ksiezyc', dmg: 9, spd: 1.1 },
+  { s: 'bron', n: 'Kosa', g: 'f', mdl: 'w_kosa', dmg: 14, spd: 0.78 },
+  { s: 'bron', n: 'Młot bojowy', g: 'm', mdl: 'w_mlot', dmg: 16, spd: 0.7 },
+  { s: 'bron', n: 'Lodowe ostrze', g: 'n', mdl: 'w_lod', dmg: 10, spd: 1 },
+  { s: 'bron', n: 'Halabarda', g: 'f', mdl: 'w_halabarda', dmg: 14, spd: 0.8 },
+  { s: 'bron', n: 'Buzdygan', g: 'm', mdl: 'w_buzdygan', dmg: 11, spd: 0.92 },
+  { s: 'bron', n: 'Flamberg', g: 'm', mdl: 'w_plomien', dmg: 12, spd: 0.88 },
+  { s: 'bron', n: 'Klinga zmierzchu', g: 'f', mdl: 'w_zmierzch', dmg: 8, spd: 1.22 },
+  { s: 'tarcza', n: 'Smocza tarcza', g: 'f', mdl: 't_smok', armor: 9 },
+  { s: 'tarcza', n: 'Lodowa tarcza', g: 'f', mdl: 't_lod', armor: 7, hp: 8 },
+  { s: 'tarcza', n: 'Tarcza z czaszką', g: 'f', mdl: 't_czaszka', armor: 8 },
+  { s: 'tarcza', n: 'Tarcza dębu', g: 'f', mdl: 't_drzewo', armor: 6, hp: 12 },
+  { s: 'helm', n: 'Rogaty hełm', g: 'm', mdl: 'h_rogi', armor: 5, hp: 8 }, { s: 'helm', n: 'Skrzydlaty hełm', g: 'm', mdl: 'h_skrzydla', armor: 4, hp: 13 }, { s: 'helm', n: 'Smocza maska', g: 'f', mdl: 'h_smok', armor: 7, hp: 5 },
+  { s: 'zbroja', n: 'Smoczy pancerz', g: 'm', mdl: 'a_smok', armor: 11, hp: 14 }, { s: 'zbroja', n: 'Kościany pancerz', g: 'm', mdl: 'a_kosc', armor: 8, hp: 20 }, { s: 'zbroja', n: 'Lodowy pancerz', g: 'm', mdl: 'a_lod', armor: 10, hp: 14 },
   { s: 'tarcza', n: 'Okrągła tarcza', g: 'f', mdl: 'shield_round', armor: 6 },
   { s: 'tarcza', n: 'Tarcza straży', g: 'f', mdl: 'shield_square', armor: 8 },
   { s: 'tarcza', n: 'Kolczasta tarcza', g: 'f', mdl: 'shield_spikes', armor: 7 },
   { s: 'tarcza', n: 'Tarcza herbowa', g: 'f', mdl: 'shield_badge_color', armor: 9 },
   { s: 'tarcza', n: 'Trumienna tarcza', g: 'f', mdl: 'Skeleton_Shield_Large_A', armor: 10 },
-  { s: 'helm', n: 'Hełm', g: 'm', armor: 4, hp: 10 }, { s: 'helm', n: 'Przyłbica', g: 'f', armor: 6, hp: 6 }, { s: 'helm', n: 'Korona', g: 'f', armor: 2, hp: 18 },
-  { s: 'zbroja', n: 'Kolczuga', g: 'f', armor: 8, hp: 16 }, { s: 'zbroja', n: 'Napierśnik', g: 'm', armor: 11, hp: 10 }, { s: 'zbroja', n: 'Płaszcz bojowy', g: 'm', armor: 5, hp: 26 },
+  { s: 'helm', n: 'Hełm', g: 'm', armor: 4, hp: 10 }, { s: 'helm', n: 'Przyłbica', g: 'f', mdl: 'h_slonce', armor: 6, hp: 6 }, { s: 'helm', n: 'Korona', g: 'f', mdl: 'h_korona', armor: 2, hp: 18 },
+  { s: 'zbroja', n: 'Kolczuga', g: 'f', armor: 8, hp: 16 }, { s: 'zbroja', n: 'Napierśnik', g: 'm', mdl: 'a_slonce', armor: 11, hp: 10 }, { s: 'zbroja', n: 'Płaszcz bojowy', g: 'm', armor: 5, hp: 26 },
   { s: 'buty', n: 'Buty', g: 'p', armor: 3, hp: 8 }, { s: 'buty', n: 'Nagolenniki', g: 'p', armor: 5, hp: 4 },
   { s: 'pierscien', n: 'Pierścień', g: 'm', hp: 12 }, { s: 'pierscien', n: 'Sygnet', g: 'm', dmg: 2 }, { s: 'pierscien', n: 'Obrączka', g: 'f', hp: 8, armor: 2 },
 ];
@@ -84,9 +98,11 @@ export const LEG = [
   { s: 'bron', n: 'Świt Agarotu', mdl: 'swit', b: 'sword_1handed', fx: 'nova' }, { s: 'bron', n: 'Kieł Vharos', mdl: 'kiel', b: 'dagger', fx: 'burn' },
   { s: 'bron', n: 'Gniew Praojca', mdl: 'gniew', b: 'axe_2handed', fx: 'nova' }, { s: 'bron', n: 'Ostatnia Przysięga', mdl: 'przysiega', b: 'sword_2handed_color', fx: 'heal' },
   { s: 'tarcza', n: 'Egida Pierwszego Króla', mdl: 'egida', b: 'shield_badge_color', fx: 'thorns' }, { s: 'tarcza', n: 'Wieko Grabarza', mdl: 'Skeleton_Shield_Large_A', fx: 'heal' },
-  { s: 'helm', n: 'Korona Cichego Lasu', fx: 'heal' }, { s: 'zbroja', n: 'Łuska Smoczycy', fx: 'thorns' }, { s: 'buty', n: 'Kroki Wędrowca', fx: 'swift' }, { s: 'pierscien', n: 'Oko Okumena', fx: 'burn' },
+  { s: 'bron', n: 'Żniwiarz Dusz', mdl: 'w_kosa', fx: 'heal' }, { s: 'bron', n: 'Młot Pierwszego Świtu', mdl: 'w_mlot', fx: 'nova' }, { s: 'bron', n: 'Oddech Zimy', mdl: 'w_lod', fx: 'frost' }, { s: 'bron', n: 'Język Ognia', mdl: 'w_plomien', fx: 'burn' }, { s: 'bron', n: 'Ostrze Zmierzchu', mdl: 'w_zmierzch', fx: 'heal' }, { s: 'bron', n: 'Sierp Księżyca', mdl: 'w_ksiezyc', fx: 'nova' },
+  { s: 'tarcza', n: 'Paszcza Vharos', mdl: 't_smok', fx: 'thorns' }, { s: 'tarcza', n: 'Serce Zimy', mdl: 't_lod', fx: 'frost' }, { s: 'helm', n: 'Oblicze Świtu', mdl: 'h_slonce', fx: 'nova' }, { s: 'helm', n: 'Czerep Smoka', mdl: 'h_smok', fx: 'burn' }, { s: 'helm', n: 'Skrzydła Posłańca', mdl: 'h_skrzydla', fx: 'swift' }, { s: 'zbroja', n: 'Pancerz Króla Słońca', mdl: 'a_slonce', fx: 'nova' }, { s: 'zbroja', n: 'Żebra Olbrzyma', mdl: 'a_kosc', fx: 'heal' }, { s: 'zbroja', n: 'Wieczny Lód', mdl: 'a_lod', fx: 'frost' },
+  { s: 'helm', n: 'Korona Cichego Lasu', mdl: 'h_korona', fx: 'heal' }, { s: 'zbroja', n: 'Łuska Smoczycy', mdl: 'a_smok', fx: 'thorns' }, { s: 'buty', n: 'Kroki Wędrowca', fx: 'swift' }, { s: 'pierscien', n: 'Oko Okumena', fx: 'burn' },
 ];
-export const FX = { nova: 'Ciosy czasem wywołują falę światła', burn: 'Trafieni wrogowie płoną', heal: 'Zabicie wroga leczy 5% życia', thorns: 'Odbija 40% otrzymanych obrażeń', swift: '+15% szybkości ruchu' };
+export const FX = { nova: 'Ciosy czasem wywołują falę światła', burn: 'Trafieni wrogowie płoną', heal: 'Zabicie wroga leczy 5% życia', frost: 'Ciosy czasem zamrażają wroga na sekundę', thorns: 'Odbija 40% otrzymanych obrażeń', swift: '+15% szybkości ruchu' };
 
 export const MOBS = {
   wilk: { n: 'Spaczony wilk', mdl: 'wolf', hp: 34, dmg: 6, spd: 5.4, rng: 1.9, xp: 12, sc: 0.95, wind: 0.35, cd: 1.3, r: 0.6, h: 1.7 },
@@ -97,7 +113,7 @@ export const MOBS = {
   wojownik: { n: 'Kościany wojownik', mdl: 'sk_warrior', hp: 92, dmg: 15, spd: 3, rng: 2.3, xp: 28, sc: 1.08, wind: 0.65, cd: 2, r: 0.6, h: 2.8, wpn: 'Skeleton_Axe', shd: 'Skeleton_Shield_Large_A' },
   lucznik: { n: 'Nocny łotr', mdl: 'sk_rogue', hp: 50, dmg: 11, spd: 4.8, rng: 1.9, xp: 22, sc: 0.98, wind: 0.3, cd: 1.1, r: 0.5, h: 2.5, wpn: 'dagger' },
   nekromanta: { n: 'Nekromanta', mdl: 'sk_mage', hp: 56, dmg: 14, spd: 2.8, rng: 11, xp: 30, sc: 1, wind: 0.7, cd: 2.4, r: 0.5, h: 2.9, wpn: 'Skeleton_Staff', ranged: 1 },
-  krypta: { n: 'Pan Krypty', mdl: 'sk_warrior', hp: 340, dmg: 22, spd: 3.2, rng: 3, xp: 130, sc: 1.6, wind: 0.75, cd: 1.9, r: 1, h: 3.9, elite: 1, wpn: 'axe_2handed', tint: '#a8ffd8' },
+  krypta: { n: 'Pan Krypty', mdl: 'sk_warrior', hp: 340, dmg: 22, spd: 3.2, rng: 3, xp: 130, sc: 1.6, wind: 0.75, cd: 1.9, r: 1, h: 3.9, elite: 1, wpn: 'w_kosa', helm: 'h_smok', tint: '#a8ffd8' },
 };
 
 // Zadania główne idą po kolei, poboczne w dowolnej kolejności

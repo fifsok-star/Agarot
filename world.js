@@ -24,8 +24,8 @@ export async function loadAll(prog) {
     const s = atob(window.ASSETS[n]), b = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) b[k] = s.charCodeAt(k);
     const g = await L.parseAsync(b.buffer, ''); prog(++i / names.length);
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material.map) o.material.map.anisotropy = 4; o.material.metalness = 0; o.material.roughness = Math.max(0.65, o.material.roughness); } });
-    if (n === 'custom') g.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.side = T.DoubleSide; if (o.material.emissiveIntensity > 1) o.material.emissiveIntensity = 1.5; } });
-    if (/^(weapons|hal|dun|custom)$/.test(n)) g.scene.children.slice().forEach(c => { PROPS[c.name.replace(/^P_/, '')] = c; });
+    if (/^custom/.test(n)) g.scene.traverse(o => { if (o.isMesh) { o.material.flatShading = true; o.material.side = T.DoubleSide; if (o.material.emissiveIntensity > 1) o.material.emissiveIntensity = 1.5; } });
+    if (/^(weapons|hal|dun|custom2?)$/.test(n)) g.scene.children.slice().forEach(c => { PROPS[c.name.replace(/^P_/, '')] = c; });
     if (/^(anims|\w+_a)$/.test(n)) ANIM[n] = Object.fromEntries(g.animations.map(a => [a.name, a])); else M[n] = g.scene;
   }));
   window.ASSETS = null;
@@ -112,7 +112,10 @@ export function buildWorld(scene) {
   scatter(scene, G.flower, lifeMat('#5c5066', '#ffe9f4', { vc: 1, wind: 0.1, ds: 1 }), L.flower, 0, grass);
   // Rekwizyty: [nazwa, x, z, obrót, skala, promień kolizji]
   const put = (n, x, z, r = 0, s = 1, col = 0) => { const o = prop(n); o.position.set(x, 0, z); o.rotation.y = r; o.scale.multiplyScalar(s); scene.add(o); if (col) solids.push({ x, z, r: col }); return o; };
-  put('crates_stacked', 7, 70, 0.4, 1, 1.5); put('barrel_large', 9.6, 66, 0, 1, 1); put('barrel_small_stack', -9, 71, 1, 1, 1.2); put('table_medium_decorated_A', 8.6, 60.6, 0.5, 1, 1.4); put('bench', -3.6, 67.6, 2.4, 1, 0.7); put('bench', 3.2, 67.8, -2.4, 1, 0.7);
+  put('crates_stacked', 7, 70, 0.4, 1, 1.5); put('barrel_large', 12.6, 68, 0, 1, 1); put('barrel_small_stack', -9, 71, 1, 1, 1.2); put('table_medium_decorated_A', 4.6, 71.5, 0.5, 1, 1.4); put('r_kuznia', 11.8, 61.5, -1.3, 1.1, 1.8); solids.push({ x: 11, z: 63.6, r: 0.9 }); put('r_namiot', -10.6, 66.5, 1.1, 1.1, 2.1); put('r_namiot', 9.8, 74.5, 3.6, 1, 1.9); put('r_studnia', -5.4, 74, 0.4, 1, 1.5); put('r_woz', 8.6, 47, 0.7, 1, 1.6);
+  put('r_luk', -0.8, -38, 0.05, 1.25); solids.push({ x: -3.3, z: -38, r: 0.8 }, { x: 1.7, z: -38, r: 0.8 }); put('r_luk', 33, -25, 0.5, 1.1); solids.push({ x: 31.1, z: -24, r: 0.7 }, { x: 34.9, z: -26, r: 0.7 }); put('r_oltarz', 34, -42, 0, 1.1, 1.8);
+  for (const [x, z, r] of [[-29, 21, 0.6], [-50, 40, 2.3], [33, 1, 0.7], [52, 20, -2.2], [-14, -30, -1.2], [-46, -14, 2.3], [5.5, -50, -0.6], [-7, -50, 0.6]]) put('r_totem', x, z, r, 1.05, 0.6);
+  for (const [x, z, s] of [[14, 24, 1], [-9, 33, 1.2], [47, 21, 1.4], [35, 21, 1], [55, 8, 1.3], [-24, 10, 1.1], [-9, -4, 0.9], [8, -31, 1.2], [-20, 25, 1], [27, -14, 1.3], [-52, 22, 1.2], [18, 46, 1]]) put('r_grzyby', x, z, x, s, 0.5 * s); put('bench', -3.6, 67.6, 2.4, 1, 0.7); put('bench', 3.2, 67.8, -2.4, 1, 0.7);
   put('banner_shield_blue', -11.5, 57, 0.6, 1.1); put('post_lantern', -4, 52, 0, 1, 0.4); put('post_lantern', 5, 51, 3, 1, 0.4); put('post_lantern', 4.6, 26, 3, 1, 0.4); put('post_skull', -4.6, 2, 0.4, 1, 0.4); put('post_skull', -14, -10, 1, 1, 0.4); put('post_lantern', 5, -20, 3, 1, 0.4);
   for (let i = 0; i < 9; i++) { const a = 0.5 + i * 0.33 + (i > 4 ? 0.7 : 0); put(i % 4 == 2 ? 'fence_broken' : 'fence', Math.sin(a + 0.6) * 15.5, 64 + Math.cos(a + 0.6) * 15.5, a + 0.6, 1, 1.4); }
   // Cmentarz
