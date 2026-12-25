@@ -5,7 +5,7 @@ export const RACES = {
   krasnolud: { n: 'Krasnolud', d: '+20% życia, tańszy kowal', sc: [1.1, 0.86, 1.1], skin: '#ffe0cc', hp: 1.2, smith: 0.75 },
   ork: { n: 'Ork', d: '+12% obrażeń, +2% wampiryzmu', sc: [1.14, 1.08, 1.14], skin: '#6fd46a', dmg: 1.12, leech: 2 },
 };
-export const CLOAKS = ['#ffffff', '#6fa8ff', '#7ddc6a', '#c77dff', '#ffcf5c', '#555566'];
+export const CLOAKS = ['#ffffff', '#6fa8ff', '#7ddc6a', '#c77dff', '#ffcf5c', '#555566', '#2fb5a8', '#ff8a3c', '#ff7fb0', '#f1ead8', '#7a4a2c', '#17151d'];
 
 export const DIFF = {
   normalny: { n: 'Normalny', hp: 1, dmg: 1, loot: 0 },

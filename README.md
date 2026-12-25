@@ -22,4 +22,9 @@ Uruchomienie lokalne: `npx serve .`
 
 `tools/bot.mjs` przechodzi grę automatycznie, `tools/t23.mjs` sprawdza co-op na dwóch przeglądarkach (Playwright).
 
+- `look.js`: wygląd bohaterów (fryzury, brody, skóra, znaki, sylwetka). Części głowy robi Blender: `tools/looks-make.py` i `tools/looks-styles.py`
+- `sounds.js`: bank dźwięków, składa go `tools/mk-sounds.py`
+
+Dźwięki: efekty wygenerowane w ElevenLabs na koncie właściciela oraz nagrania CC0 (Kenney, OpenGameArt, SFX Kit by Wyzowl).
+
 Licencje: modele KayKit (Kay Lousberg) i Mesh2Motion na CC0, three.js i PeerJS na MIT, Rapier na Apache 2.0.
