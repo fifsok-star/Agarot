@@ -8,9 +8,10 @@ export const RACES = {
 export const CLOAKS = ['#ffffff', '#6fa8ff', '#7ddc6a', '#c77dff', '#ffcf5c', '#555566', '#2fb5a8', '#ff8a3c', '#ff7fb0', '#f1ead8', '#7a4a2c', '#17151d'];
 
 export const DIFF = {
-  normalny: { n: 'Normalny', hp: 1, dmg: 1, loot: 0 },
-  trudny: { n: 'Trudny', hp: 1.6, dmg: 1.5, loot: 1 },
-  koszmar: { n: 'Koszmar', hp: 2.6, dmg: 2.1, loot: 2.2 },
+  latwy: { n: 'Łatwy', hp: 1, dmg: 1, loot: 0 },
+  normalny: { n: 'Normalny', hp: 1.5, dmg: 1.7, loot: 0 },
+  trudny: { n: 'Trudny', hp: 2.1, dmg: 2.4, loot: 1 },
+  koszmar: { n: 'Koszmar', hp: 3.3, dmg: 3.4, loot: 2.2 },
 };
 
 export const RAR = [

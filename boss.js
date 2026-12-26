@@ -11,8 +11,8 @@ const CL = { dragon: { idle: 'idle', walk: 'walk', claw: 'attack', breath: 'fire
 const clip = (b, k) => { const c = CL[b.D.mdl]; return c ? c[k] || c.x : H[k]; };
 export function makeBoss() {
   const W = g.W, key = W.cfg.boss, D = BOSSES[key], tier = W.dung ? 0 : W.tier || 0, df = g.diff(), n = g.party(), k = (1 + tier * 0.7) * (1.35 + (W.lvl - 1) * 0.29) * (W.dung?.grp ? 1.7 : 1), a = new Actor(D.mdl, D.sc); if (D.tint) a.tint(D.tint); if (D.wpn) a.hold('r', D.wpn); if (D.shd) a.hold('l', D.shd); if (D.helm || D.armor) g.dress(a, D.helm, D.armor, D.wings); if (D.crown) { const gl = g.glow(D.c, 7, 0.35); gl.position.y = 3; a.g.add(gl); }
-  g.dyn.add(a.g); const hp = D.hp * k * df.hp * (1 + (n - 1) * 0.75);
-  const b = { id: 'boss', boss: 1, type: 'boss', D, d: { xp: 400, elite: 1, n: D.n, g: 'm' }, n: tier && D.echo ? `${D.echo}, krąg ${tier + 1}` : D.n, act: a, r: D.r, h: D.h, hp, max: hp, dmg: D.dmg * (1 + tier * 0.5) * (1.2 + (W.lvl - 1) * 0.17) * df.dmg * (W.dung?.grp ? 1.3 : 1), lvl: W.lvl + (W.dung ? 5 : 9) + tier * 6, stun: 0, burn: 0, immune: 1, x: 0, z: CZ - 7, a: 0, st: 'sleep', t: 0, y: 0, cnt: 0, ph: 1 };
+  g.dyn.add(a.g); const hp = D.hp * k * df.hp * (df.dmg === 1 ? 1 : 1.25) * (1 + (n - 1) * 0.75);
+  const b = { id: 'boss', boss: 1, type: 'boss', D, d: { xp: 400, elite: 1, n: D.n, g: 'm' }, n: tier && D.echo ? `${D.echo}, krąg ${tier + 1}` : D.n, act: a, r: D.r, h: D.h, hp, max: hp, dmg: D.dmg * (1 + tier * 0.5) * (1.2 + (W.lvl - 1) * 0.17) * (df.dmg === 1 ? 1 : 1.25) * df.dmg * (W.dung?.grp ? 1.3 : 1), lvl: W.lvl + (W.dung ? 5 : 9) + tier * 6, stun: 0, burn: 0, immune: 1, x: 0, z: CZ - 7, a: 0, st: 'sleep', t: 0, y: 0, cnt: 0, ph: 1 };
   a.g.position.set(b.x, 0, b.z); a.loop(clip(b, 'idle')); g.mobs.push(b); g.boss = b; g.bossOn = false; return b;
 }
 export function resetBoss(quiet) { const b = g.boss; if (b) { g.bin(b.act.g); g.removeMob(b); } g.mobs.filter(m => m.add).forEach(m => { g.dyn.remove(m.act.g); g.removeMob(m); }); g.bossOn = false; document.getElementById('boss').classList.add('hide'); makeBoss(); if (net.on && net.host && !quiet) send({ t: 'breset' }); }
